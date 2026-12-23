@@ -1,0 +1,37 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Hellboy: The Science of Evil — B.P.R.D. Edition",
+  "inputs": [{
+    "id": "game",
+    "role": "game",
+    "label": "Hellboy for Xbox 360",
+    "help": "Choose the ISO or complete extracted disc containing default.xex.",
+    "formats": [{"type": "file", "extensions": ["iso"]}, {"type": "folder"}],
+    "check": {"ids": ["4B4E07D3"], "file": "default.xex", "xdvdfs": "default.xex"}
+  }],
+  "start": {"program": ["linux/recomplauncher.sh"], "args": ["launch"]},
+  "prepare": {
+    "program": ["linux/recomplauncher.sh"],
+    "args": ["prepare", "--game={input:game}"],
+    "label": "Verify Hellboy, build the game and prepare Vulkan shaders",
+    "keeps_copy": true,
+    "done": [
+      "{install}/assets/.hellboy-ready.json",
+      "{install}/assets/default.xex",
+      "{install}/game/Hellboy",
+      "{install}/game/Hellboy.so",
+      "{install}/game/cache/shaders_spirv.bin"
+    ]
+  },
+  "folders": {
+    "game": [{"path": "{install}/assets"}],
+    "logs": [{"path": "{install}/game/logs"}]
+  },
+  "saves": [
+    "{install}/game/hdd/hdd/Content/E000000000000001/4B4E07D3/00000001",
+    "{install}/game/hdd/profile.bin",
+    "{install}/game/hdd/achievements.bin",
+    "{install}/game/settings.toml"
+  ]
+}

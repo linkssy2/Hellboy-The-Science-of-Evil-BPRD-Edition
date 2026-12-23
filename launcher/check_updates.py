@@ -8,6 +8,8 @@ import sys
 
 RELEASE = Path(__file__).with_name("release.json")
 LIMIT = 1024 * 1024
+WINDOWS = os.name == "nt"
+PACKAGE = "Hellboy-BPRD-Windows-x64.zip" if WINDOWS else "Hellboy-BPRD-Linux-x86_64.tar.gz"
 OFFLINE = "Update checks will be available after the first GitHub release."
 
 
@@ -67,6 +69,19 @@ def latest_release(repo):
     return release
 
 
+def install_asset(release):
+    assets = release.get("assets")
+    if not isinstance(assets, list):
+        return None
+    matches = [a for a in assets if isinstance(a, dict) and a.get("name") == PACKAGE]
+    if len(matches) == 1:
+        item = matches[0]
+        if (item.get("state") == "uploaded" and type(item.get("size")) is int
+                and 0 < item["size"] <= 2 << 30
+                and re.fullmatch("sha256:[0-9a-f]{64}", str(item.get("digest")))):
+            return item
+
+
 def check():
     if os.environ.get("RECOMPLAUNCHER") == "1":
         return "RecompLauncher manages updates for this installation."
@@ -82,6 +97,8 @@ def check():
         return "No numbered GitHub release has been published yet."
     tag = release["tag_name"]
     if version(tag) > installed:
+        if (RELEASE.parent.parent / "SHA256SUMS").is_file() and install_asset(release):
+            return "update|" + tag
         return f"Version {tag.removeprefix('v')} is available. https://github.com/{repo}/releases/tag/{tag}"
     return f"Version {current.removeprefix('v')} is up to date."
 

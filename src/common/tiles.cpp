@@ -3,14 +3,20 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#ifdef _WIN32
 #include <windows.h>
 #include <wincodec.h>
 #include <wrl/client.h>
+#else
+#include <png.h>
+#endif
 #include <charconv>
 
 namespace kernel {
 namespace {
+#ifdef _WIN32
 using Microsoft::WRL::ComPtr;
+#endif
 using namespace xam;
 
 // All 32 images in this title's SPA are 64x64 PNGs.
@@ -24,6 +30,7 @@ bool Valid(uint32_t address, uint32_t bytes) {
 }
 
 bool Decode(std::vector<uint8_t>& png, Tile& pixels) {
+#ifdef _WIN32
     ComPtr<IWICImagingFactory> factory;
     ComPtr<IWICStream> stream;
     ComPtr<IWICBitmapDecoder> decoder;
@@ -38,6 +45,16 @@ bool Decode(std::vector<uint8_t>& png, Tile& pixels) {
            width == kSide && height == kSide &&
            SUCCEEDED(WICConvertBitmapSource(GUID_WICPixelFormat32bppBGRA, frame.Get(), &bgra)) &&
            SUCCEEDED(bgra->CopyPixels(nullptr, kRow, sizeof(pixels), reinterpret_cast<BYTE*>(pixels.data())));
+#else
+    png_image image{};
+    image.version = PNG_IMAGE_VERSION;
+    if (!png_image_begin_read_from_memory(&image, png.data(), png.size())) return false;
+    image.format = PNG_FORMAT_BGRA;
+    const bool ok = image.width == kSide && image.height == kSide &&
+                    png_image_finish_read(&image, nullptr, pixels.data(), 0, nullptr);
+    png_image_free(&image);
+    return ok;
+#endif
 }
 
 uint32_t ReadTile(const Args& a) {
@@ -54,10 +71,14 @@ uint32_t ReadTile(const Args& a) {
         if (!Valid(buffer + y * stride, kRow)) return kErrorInvalidParameter;
 
     Tile pixels;
+#ifdef _WIN32
     HRESULT init = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
     if (FAILED(init) && init != RPC_E_CHANGED_MODE) return kErrorFunctionFailed;
     bool decoded = Decode(png, pixels);
     if (SUCCEEDED(init)) CoUninitialize();
+#else
+    bool decoded = Decode(png, pixels);
+#endif
     if (!decoded) return kErrorFunctionFailed;
     // Little-endian BGRA words become guest ARGB. Preserve the texture's row padding.
     for (uint32_t y = 0; y < kSide; ++y)

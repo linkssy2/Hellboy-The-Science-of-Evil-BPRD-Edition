@@ -1,6 +1,6 @@
-# Build Hellboy on Windows x64
+# Build Hellboy on Windows or Linux
 
-Players can use the portable Windows ZIP and follow the [installation guide](INSTALL.md). These instructions cover the source build.
+Players can use the portable packages and follow the [installation guide](INSTALL.md). For the Linux toolchain and host, see [Native Linux build](#native-linux-build).
 
 ## Requirements
 
@@ -55,3 +55,20 @@ python -B -m unittest discover -s launcher -p "test*.py" -v
 ```
 
 The included cursor is ready to build. Only if you edit `launcher/RightHand.svg`, install Node.js and Sharp and run `node tools/build_cursor.cjs` before rebuilding the game and launcher.
+
+## Native Linux build
+
+Restore the same [external files](../third_party/SOURCE_REQUIRED.md) first. Verify them with `sha256sum --check third_party/SOURCE_REQUIRED.sha256`. The Linux host uses the generated host sources from the disc build above. Keep `generated/game/` private. For a separate build directory pass `-DHELLBOY_HOST_SOURCE=/path/to/generated/game` to the build script.
+
+The release environment uses Ubuntu 22.04 x86-64, Clang and LLD 22, CMake 3.22+, Ninja, OpenSSL and libpng development files, FAudio, libstb and SDL2. The native runtime uses Vulkan 1.3. Prepare these dependency directories before configuring.
+
+- `out/build/release/_deps/` contains `sdl3-src`, `imgui-src`, `tomlplusplus-src` and `vulkan_headers-src`. Override with `-Ddeps=/path/to/_deps`.
+- `.deps/native-linux/` contains `ffmpeg/` with headers, `libavcodec.so.62` and `libavutil.so.60`, `dxc-1.8.2505.1/` with headers and `libdxcompiler.so`, and `vkd3d-proton-3.0.1/` with its generated `build-native/include/` headers. Override with `-Dnative=/path/to/native-linux`.
+
+```sh
+bash tools/build_linux.sh
+python3 -B linux/test_setup.py
+python3 -B launcher/test_updates.py
+```
+
+The build stages `Hellboy` and `compiler/xex_recomp` in `out/build/linux-native/`. For release packaging, `tools/package_linux.py` also expects the default dependency directories, the launcher icon from `tools/build_launcher.ps1`, PyGObject with SVG support, `patchelf` and the specific Ubuntu libraries and license files listed in the script. Run it with `python3 -B tools/package_linux.py` on the build machine. Extract the resulting archive and use [the Linux launcher](../linux/README.md) to prepare your disc locally.

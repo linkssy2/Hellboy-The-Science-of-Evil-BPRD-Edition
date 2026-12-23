@@ -8,7 +8,11 @@
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include "app/host_window.h"
+#endif
 #include "menu_slider.h"
 #include "menu_chapters.h"
 #include "core/input.h"
@@ -113,7 +117,11 @@ struct Editor {
             if (in.wheel || (in.buttons & (kDpadUp | kDpadDown))) row ^= 1;
             if ((in.buttons & kA) || (inside && in.click)) {
                 if (row == 1) {
+#ifdef _WIN32
                     if (auto hwnd = static_cast<HWND>(app::Window())) PostMessageW(hwnd, WM_CLOSE, 0, 0);
+#else
+                    app::PostHostMessage(static_cast<app::HostWindow>(app::Window()), WM_CLOSE, 0, 0);
+#endif
                 }
                 Close();
             }

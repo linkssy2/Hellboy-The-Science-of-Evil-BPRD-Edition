@@ -9,7 +9,11 @@
 #include "core/input.h"
 
 #define WIN32_LEAN_AND_MEAN
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include "app/host_window.h"
+#endif
 
 namespace hellboy {
 namespace {
@@ -23,7 +27,7 @@ uint32_t controller = 0;
 uint16_t pointerPress = 0;
 int wheelDelta = 0;
 std::atomic<bool> pc{true}, guideOpen{false}, menuCursor{false};
-constexpr UINT refreshCursor = WM_APP + 0x48;
+constexpr uint32_t refreshCursor = WM_APP + 0x48;
 
 // 82264380 projects the targeting ray over 70% of the 1280x720 canvas.
 // Keep fractional motion and stop at each edge without accumulating overshoot.
@@ -37,11 +41,17 @@ struct Aim {
     }
 } aim;
 bool disposableArmy = false;
+#ifdef _WIN32
 bool rawMouse = false;
+#endif
 
 // Menu ticks and Guide draws can both happen off the window thread.
 void RefreshCursor() {
+#ifdef _WIN32
     if (auto hwnd = static_cast<HWND>(app::Window())) PostMessageW(hwnd, refreshCursor, 0, 0);
+#else
+    app::PostHostMessage(static_cast<app::HostWindow>(app::Window()), refreshCursor, 0, 0);
+#endif
 }
 
 void UsePc(bool active) {
@@ -50,6 +60,7 @@ void UsePc(bool active) {
 
 // Menu changes clear pending input. Keep a separate screen position so a
 // stationary WM_MOUSEMOVE after a focus or layout change cannot steal the pad.
+#ifdef _WIN32
 POINT lastPointer{};
 bool pointerKnown = false;
 bool MouseMoved(HWND hwnd, intptr_t lp) {
@@ -75,6 +86,14 @@ HCURSOR ClientCursor(HWND hwnd, bool releasing = false) {
     return menuPointer;
 }
 
+#else
+struct Point { int x, y; };
+bool MouseMoved(app::HostWindow hwnd, intptr_t lp) {
+    static intptr_t last = -1;
+    return hwnd && hwnd == app::FocusedWindow() && std::exchange(last, lp) != lp;
+}
+#endif
+
 // One optional Start press per startup screen. Never carry a press into a
 // dialog or repeat the sequence when the player returns to the title.
 struct Intro {
@@ -92,6 +111,9 @@ bool Captured() {
 
 void Clear() {
     held = pressed = {};
+#ifndef _WIN32
+    if (aim.held) RefreshCursor();
+#endif
     aim = {};
     pending = {};
     pointerPress = 0;
@@ -230,6 +252,7 @@ MenuInput ReadMenuInput(Mode next, uint32_t owner) {
 }
 
 bool Message(void* window, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* result) {
+#ifdef _WIN32
     auto hwnd = static_cast<HWND>(window);
     if (hwnd && msg == WM_SETCURSOR && wp == uintptr_t(hwnd) && LOWORD(lp) == HTCLIENT) {
         SetCursor(ClientCursor(hwnd));
@@ -262,6 +285,15 @@ bool Message(void* window, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* re
             return true;
         }
     }
+#else
+    auto hwnd = static_cast<app::HostWindow>(window);
+    if (hwnd && (msg == refreshCursor || msg == WM_SETFOCUS || msg == WM_KILLFOCUS || msg == WM_DESTROY)) {
+        const bool focused = hwnd == app::FocusedWindow() && msg != WM_KILLFOCUS && msg != WM_DESTROY;
+        const bool menu = pc.load() && (menuCursor.load() || guideOpen.load());
+        app::SetPointer(hwnd, focused, menu, aim.held && !menu, msg == WM_DESTROY);
+        if (msg == refreshCursor) return true;
+    }
+#endif
     // ImGui already received the Guide shortcut. Keep it out of the Windows
     // system menu, the guest keyboard queue and the binding editor.
     if (wp == VK_F10 && (msg == WM_KEYDOWN || msg == WM_KEYUP || msg == WM_SYSKEYDOWN || msg == WM_SYSKEYUP)) {
@@ -287,6 +319,7 @@ bool Message(void* window, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* re
         return false;
     }
     if (msg == WM_INPUT) {
+#ifdef _WIN32
         if (hwnd == GetFocus()) {
             RAWINPUT raw{};
             UINT size = sizeof(raw);
@@ -296,15 +329,28 @@ bool Message(void* window, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* re
                 aim.Move(float(raw.data.mouse.lLastX), float(raw.data.mouse.lLastY));
             }
         }
-        return false;  // DefWindowProc releases the foreground raw input packet.
+#else
+        if (lp && hwnd && hwnd == app::FocusedWindow()) {
+            const auto* delta = reinterpret_cast<const float*>(lp);
+            aim.raw = true;
+            aim.Move(delta[0], delta[1]);
+        }
+#endif
+        return false;
     }
 
     bool down = msg == WM_KEYDOWN;
     if (mouse) {
+#ifdef _WIN32
         POINT point{short(LOWORD(lp)), short(HIWORD(lp))};
         RECT client{};
         if (msg == WM_MOUSEWHEEL && !ScreenToClient(hwnd, &point)) return false;
         if (!GetClientRect(hwnd, &client)) return false;
+#else
+        Point point{short(LOWORD(lp)), short(HIWORD(lp))};
+        app::HostRect client{};
+        if (!app::ClientRect(hwnd, &client)) return false;
+#endif
         const auto view = app::GuestViewport(float(client.right), float(client.bottom));
         if (view.width <= 0 || view.height <= 0) return false;
         float x = (point.x - view.x) * 1280 / view.width;
@@ -360,6 +406,9 @@ bool Message(void* window, uint32_t msg, uintptr_t wp, intptr_t lp, intptr_t* re
         const auto keys = bindings::Snapshot();
         if (wp && wp == keys[bindings::kAim]) {
             aim.held = down;
+#ifndef _WIN32
+            RefreshCursor();
+#endif
             if (down) aim.scale = bindings::AimScale();
             aim.raw = false;
             aim.x = aim.y = 0;

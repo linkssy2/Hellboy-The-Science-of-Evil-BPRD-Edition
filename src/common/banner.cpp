@@ -4,13 +4,20 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#ifdef _WIN32
 #include <windows.h>
+#else
+// SDL dialogs use the window icon. Keep the guest texture validation below.
+constexpr uint32_t ERROR_SUCCESS = 0, ERROR_NOT_SUPPORTED = 50, ERROR_INVALID_PARAMETER = 87;
+#endif
 
 namespace hellboy {
 namespace {
+#ifdef _WIN32
 std::mutex icon_lock;
 std::unique_ptr<std::remove_pointer_t<HICON>, decltype(&DestroyIcon)> icon(nullptr, DestroyIcon);
 
+#endif
 bool Mapped(uint32_t address, uint32_t size) {
     if (!address || !size || address > UINT32_MAX - (size - 1)) return false;
     for (uint64_t p = address & ~(mem::kPage - 1); p < uint64_t(address) + size; p += mem::kPage)
@@ -18,6 +25,7 @@ bool Mapped(uint32_t address, uint32_t size) {
     return true;
 }
 
+#ifdef _WIN32
 HICON MakeIcon(const xenos::TextureFetch& t, const uint8_t* rgba, uint32_t pitch) {
     BITMAPINFO bi{};
     bi.bmiHeader = {sizeof(BITMAPINFOHEADER), LONG(t.width), -LONG(t.height), 1, 32, BI_RGB};
@@ -44,18 +52,23 @@ HICON MakeIcon(const xenos::TextureFetch& t, const uint8_t* rgba, uint32_t pitch
     DeleteObject(color);
     return result;
 }
+#endif
 }  // namespace
 
+#ifdef _WIN32
 HICON CopyGuideIcon() {
     std::lock_guard lock(icon_lock);
     return icon ? CopyIcon(icon.get()) : nullptr;
 }
 
+#endif
 // 8254ABC0 copies the six fetch dwords to +16. 8254AC78 supplies the locked image separately.
 XAM_EXPORT(0x1D7, Refresh) {
     if (!a[0] && !a[1]) {
+#ifdef _WIN32
         std::lock_guard lock(icon_lock);
         icon.reset();
+#endif
         return ERROR_SUCCESS;
     }
     if (!Mapped(a[0], 40) || !a[1]) return ERROR_INVALID_PARAMETER;
@@ -74,6 +87,7 @@ XAM_EXPORT(0x1D7, Refresh) {
     if (level.pitch_blocks < t.width) return ERROR_INVALID_PARAMETER;
     uint32_t bytes = t.tiled ? level.face_stride : ((t.height - 1) * level.pitch_blocks + t.width) * format.bytes;
     if (!Mapped(a[1], bytes)) return ERROR_INVALID_PARAMETER;
+#ifdef _WIN32
     std::vector<uint8_t> rgba;
     uint32_t pitch;
     xenos::LoadLevel(static_cast<const uint8_t*>(kernel::HostPtr(a[1])), t, level, 0, rgba, pitch);
@@ -81,6 +95,7 @@ XAM_EXPORT(0x1D7, Refresh) {
     if (!replacement) return ERROR_GEN_FAILURE;
     std::lock_guard lock(icon_lock);
     icon.reset(replacement);
+#endif
     return ERROR_SUCCESS;
 }
 }  // namespace hellboy

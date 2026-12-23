@@ -1,0 +1,15 @@
+#pragma once
+
+// Linux x86-64 glibc. Keep the tag and array type used by ppc_jump_mark's ABI.
+#if !defined(__linux__) || !defined(__x86_64__) || !defined(__LP64__)
+#error This header requires Linux x86-64 LP64
+#endif
+struct __jmp_buf_tag {
+    long registers[8];
+    int has_signal_mask;
+    unsigned long signal_mask[16];
+};
+using jmp_buf = __jmp_buf_tag[1];
+static_assert(sizeof(jmp_buf) == 200 && alignof(jmp_buf) == 8);
+extern "C" __attribute__((returns_twice)) int _setjmp(jmp_buf) noexcept;
+#define setjmp _setjmp

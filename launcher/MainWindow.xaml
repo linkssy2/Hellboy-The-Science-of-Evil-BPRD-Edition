@@ -237,7 +237,7 @@
         <CheckBox x:Name="Diagnostics" Content="Diagnostics for the next game" Tag="Write a detailed game log for one session. This turns off when the game starts."/>
         <DockPanel>
          <Button x:Name="CheckUpdate" DockPanel.Dock="Right" Visibility="Collapsed" Content="Check for updates"/>
-         <TextBlock Text="Change controls, video and audio in the game’s Options menu." FontSize="17" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+         <TextBlock x:Name="ReleaseInfo" Text="Change controls, video and audio in the game’s Options menu." FontSize="17" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,12,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="66" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" AutomationProperties.LiveSetting="Polite"/>
         </DockPanel>
        </StackPanel>
       </Grid>

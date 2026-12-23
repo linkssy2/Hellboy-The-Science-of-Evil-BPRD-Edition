@@ -25,7 +25,9 @@ Select **Install** beside **Disposable Army** or **Out of Gas**. Each has its ow
 
 The launcher stores its own preferences in `out/launcher/preferences.ini`. It pauses the embers in the background and respects Windows animation and high contrast settings. **Reduce motion** uses the still background. **Minimize on play** restores the launcher on exit. **Skip intro** is off by default. It requests Start on the three logos and Press Start. Legal notices and save prompts remain, and manual input cancels skipping.
 
-**Diagnostics for the next game** writes `out/build/release/logs/hellboy.log` for one launch. Use **Logs** for the log folder. Keep profile and Guide data private. The launcher stays offline at startup. **Check for updates** only appears when a release maintainer provides a verified public GitHub repository and current version in `launcher/release.json` using the fields `repo` and `version`. This local build has no configured release feed.
+**Diagnostics for the next game** writes `out/build/release/logs/hellboy.log` for one launch. Use **Logs** for the log folder. Keep profile and Guide data private.
+
+The standalone launcher stays offline at startup. Close the game and use **Settings → Check for updates** to query stable releases from the project's GitHub repository. In the portable package, select the offered version to download, verify and install it. The launcher restarts automatically. RecompLauncher manages updates for installations it owns. The original 0.1 package needs a one-time [manual update](PORTABLE.md#updates).
 
 **Saves** opens the game's save folder in File Explorer. Close Hellboy before manually copying or replacing a save.
 

@@ -3,9 +3,13 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import sys
+from tempfile import TemporaryDirectory
+import subprocess
+import os
 from zipfile import ZipFile
 
-from package_windows import BINARIES, COMPILER, CRT, GAME, NAME, PYTHON, ROOT
+from package_windows import BINARIES, COMPILER, CRT, GAME, NAME, PYTHON, ROOT, PY_MODULES
+from check_updates import parse_release
 
 
 def verify(path):
@@ -18,7 +22,8 @@ def verify(path):
         assert {n for n in files if n.startswith("assets/")} == {"assets/SETUP.txt"}
         assert {"Hellboy Launcher.exe", "recomplauncher.json", "launcher/portable.json",
                 "launcher/setup_backend.py", "launcher/shader_setup.py", "launcher/portable_build.py",
-                "launcher/check_updates.py", "launcher/files.sha256", "launcher/windows-defaults.txt",
+                "launcher/check_updates.py", "launcher/install_update.py", "launcher/release.json",
+                "launcher/files.sha256", "launcher/windows-defaults.txt",
                 "tools/extract_xdvdfs.py", "licenses/XEXRecomp/LICENSE", "licenses/XEXRecomp/THIRD_PARTY.txt",
                 "licenses/RexLiveless/assets/fonts/OFL.txt", "README.md", "SHA256SUMS"} <= files
         expected = {*BINARIES, *CRT, "FFmpeg-LICENSE.txt",
@@ -28,6 +33,9 @@ def verify(path):
         assert {n.removeprefix(GAME) for n in files if n.startswith(GAME)} == expected
         assert {PYTHON + n for n in ("LICENSE.txt", "python312.dll", "python.exe", "python312._pth",
                                     "DLLs/_ctypes.pyd", "Lib/zipfile/__init__.py", "Lib/concurrent/futures/thread.py")} <= files
+        assert {PYTHON + "DLLs/" + name for name in PY_MODULES} <= files
+        repo, version, _ = parse_release(z.read("launcher/release.json").decode())
+        assert repo == "linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition"
         manager = json.loads(z.read("recomplauncher.json"))
         assert manager["start"]["program"] == manager["prepare"]["program"] == ["Hellboy Launcher.exe"]
         assert manager["start"]["args"] == ["launch"]
@@ -52,6 +60,15 @@ def verify(path):
             if name.startswith(GAME) and not name.endswith(".txt"):
                 assert recipe[name.removeprefix(GAME)] == sha, name
         print(f"PASS all {len(files)} entries verified, no installed game, DLC, saves, preferences or caches")
+        if sys.platform == "win32":
+            with TemporaryDirectory() as tmp:
+                z.extractall(tmp, (name for name in files if name.startswith(PYTHON)))
+                env = dict(os.environ, PATH=str(Path(os.environ["SystemRoot"]) / "System32"))
+                subprocess.run([Path(tmp) / PYTHON / "python.exe", "-I", "-B", "-c",
+                                "import ssl, http.client, hashlib, ctypes, zipfile, zlib; "
+                                "ssl.create_default_context(); print('PASS embedded HTTPS', ssl.OPENSSL_VERSION)"],
+                               cwd=tmp, env=env, check=True)
+        print("PASS updater", repo, version)
         print(f"SHA256 {digest}")
 
 

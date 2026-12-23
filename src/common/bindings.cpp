@@ -10,7 +10,11 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include "app/host_window.h"
+#endif
 
 namespace hellboy::bindings {
 namespace {
@@ -70,7 +74,11 @@ bool Valid(int64_t key) {
     if (!key || key == VK_LBUTTON || key == VK_RBUTTON || (key >= VK_MBUTTON && key <= VK_XBUTTON2)) return true;
     if (key == VK_ESCAPE || key == VK_DELETE || key == VK_F3 || key == VK_F10 || key == VK_MENU ||
         key == VK_LWIN || key == VK_RWIN || (key >= VK_LSHIFT && key <= VK_RMENU)) return false;
+#ifdef _WIN32
     return key >= VK_BACK && key <= 254 && MapVirtualKeyW(UINT(key), MAPVK_VK_TO_VSC);
+#else
+    return key >= VK_BACK && key <= 254 && app::SdlKey(key) != SDLK_UNKNOWN;
+#endif
 }
 
 int Assign(Map& map, int row, int key) {
@@ -96,12 +104,16 @@ std::string KeyName(int vk) {
     case VK_CONTROL: return "Ctrl";
     }
     if ((vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9')) return std::string(1, char(vk));
+#ifdef _WIN32
     LONG scan = LONG(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC) << 16);
     if ((vk >= VK_PRIOR && vk <= VK_DOWN) || vk == VK_INSERT || vk == VK_DIVIDE) scan |= 1 << 24;
     wchar_t name[64]{};
     char text[192]{};
     if (GetKeyNameTextW(scan, name, int(std::size(name))) &&
         WideCharToMultiByte(CP_UTF8, 0, name, -1, text, int(sizeof(text)), nullptr, nullptr)) return text;
+#else
+    if (auto* name = SDL_GetKeyName(app::SdlKey(vk)); name && *name) return name;
+#endif
     return "Key " + std::to_string(vk);
 }
 }  // namespace

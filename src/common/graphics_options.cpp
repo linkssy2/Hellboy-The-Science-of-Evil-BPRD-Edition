@@ -13,7 +13,11 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include "app/host_window.h"
+#endif
 
 namespace hellboy::graphics {
 namespace {
@@ -69,11 +73,18 @@ Options previous{}, draft{};
 bool opened = false;
 std::set<Size> fullscreen, sizes;
 std::string status;
+#ifdef _WIN32
 HANDLE timer = nullptr;
+uint64_t HostTicks() { return GetTickCount64(); }
+#else
+SDL_TimerID timer = 0;
+using app::HostTicks;
+#endif
 uint64_t deadline = 0;
 
 void ReadModes() {
     fullscreen = {{0, 0}};
+#ifdef _WIN32
     MONITORINFOEXW info{};
     info.cbSize = sizeof(info);
     auto window = static_cast<HWND>(app::Window());
@@ -85,6 +96,9 @@ void ReadModes() {
                 fullscreen.emplace(mode.dmPelsWidth, mode.dmPelsHeight);
         }
     }
+#else
+    for (auto mode : app::HostDisplayModes()) fullscreen.emplace(mode.width, mode.height);
+#endif
     sizes = {{0, 0}, {1280, 720}, {1600, 900}, {1920, 1080}, {2560, 1080}, {2560, 1440},
              {3440, 1440}, {3840, 1080}, {3840, 1600}, {3840, 2160}, {5120, 1440}};
     if (previous.size.first && previous.size.second) sizes.insert(previous.size);
@@ -116,7 +130,11 @@ bool NeedsResolution() {
 bool EndPreview() {
     if (!timer) return false;
     // Do not wait for a callback that may itself be waiting for UiLock.
+#ifdef _WIN32
     DeleteTimerQueueTimer(nullptr, std::exchange(timer, nullptr), nullptr);
+#else
+    SDL_RemoveTimer(std::exchange(timer, 0));
+#endif
     return app::SetSaveDeferred(false);
 }
 
@@ -137,7 +155,7 @@ void Check() {
     const auto renderer = app::Get().renderer;
     if (timer) {
         if (renderer != draft.renderer) Cancel("Renderer unavailable. Reverted.");
-        else if (GetTickCount64() >= deadline) Cancel("Changes reverted.");
+        else if (HostTicks() >= deadline) Cancel("Changes reverted.");
     } else if (previous.renderer != renderer) {
         if (draft.renderer == previous.renderer) draft.renderer = renderer;
         previous.renderer = renderer;
@@ -149,10 +167,18 @@ bool Ready() {
 }
 
 // Recovery must also run with the game paused or the display blank.
+#ifdef _WIN32
 void CALLBACK Recover(void*, BOOLEAN) {
     std::lock_guard lock(app::UiLock());
     if (timer) Check();
 }
+#else
+uint32_t Recover(void*, SDL_TimerID id, uint32_t interval) {
+    std::lock_guard lock(app::UiLock());
+    if (timer == id) Check();
+    return timer == id ? interval : 0;
+}
+#endif
 }  // namespace
 
 void Load(const void* table) {
@@ -290,13 +316,18 @@ void Apply() {
         if (draft.mode != previous.mode || draft.size != previous.size || renderer || draft.scale != previous.scale ||
             draft.aspect != previous.aspect || draft.fov != previous.fov || draft.msaa != previous.msaa ||
             draft.shadow != previous.shadow) {
+#ifdef _WIN32
             HANDLE recovery = nullptr;
             if (!CreateTimerQueueTimer(&recovery, nullptr, Recover, nullptr, 250, 250, WT_EXECUTEDEFAULT)) {
+#else
+            auto recovery = SDL_AddTimer(250, Recover, nullptr);
+            if (!recovery) {
+#endif
                 status = "Could not start preview.";
                 return;
             }
             timer = recovery;
-            deadline = GetTickCount64() + 15000;
+            deadline = HostTicks() + 15000;
             app::SetSaveDeferred(true);
         }
         Write(draft);
@@ -319,7 +350,7 @@ void Revert() {
 
 bool Previewing() {
     std::lock_guard lock(app::UiLock());
-    return timer != nullptr;
+    return timer != 0;
 }
 
 bool CanApply() {
@@ -336,7 +367,7 @@ bool Dirty() {
 std::string Status() {
     std::lock_guard lock(app::UiLock());
     if (timer) {
-        auto now = GetTickCount64();
+        auto now = HostTicks();
         auto seconds = deadline > now ? (deadline - now + 999) / 1000 : 0;
         return (Ready() ? "Keep changes? " : "Switching... ") + std::to_string(seconds) + "s";
     }

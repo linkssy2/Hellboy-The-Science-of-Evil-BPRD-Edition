@@ -1,6 +1,6 @@
 # Hellboy: The Science of Evil — B.P.R.D. Edition
 
-An unofficial native Windows recompilation of **Hellboy: The Science of Evil**, built on [TGP482’s Xbox360XEXRecomp](https://github.com/TGP482/Xbox360XEXRecomp). Play the campaign with a mouse and keyboard or a controller. The launcher also supports the two prototype chapters, **Disposable Army** and **Out of Gas**.
+Play **Hellboy: The Science of Evil** natively on Windows or Linux with a mouse and keyboard or a controller. This unofficial PC port uses [TGP482’s Xbox360XEXRecomp](https://github.com/TGP482/Xbox360XEXRecomp). Both launchers support the optional prototype chapters **Disposable Army** and **Out of Gas**.
 
 **[Downloads](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases)** · **[Installation](docs/INSTALL.md)** · **[Controls](CONTROLS.md)** · **[0.1 release notes](docs/RELEASE_NOTES_0.1.md)** · **[Credits](docs/CREDITS.md)**
 
@@ -16,17 +16,26 @@ An unofficial native Windows recompilation of **Hellboy: The Science of Evil**, 
 | Download | Run after extracting |
 | --- | --- |
 | [Windows x64 · ZIP](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/latest/download/Hellboy-BPRD-Windows-x64.zip) | Open **Hellboy Launcher.exe** in the top folder. Choose Direct3D 12, Direct3D 11 or Vulkan in the game. |
+| [Native Linux x86-64 · tar.gz](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/latest/download/Hellboy-BPRD-Linux-x86_64.tar.gz) | Run `./Hellboy.sh`. Uses Vulkan 1.3. See [Linux requirements](docs/INSTALL.md#native-linux-setup). |
 
-[Release notes and SHA-256 checksum](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/tag/v0.1) · [All releases and source archives](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases)
+[Release notes and SHA-256 checksums](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/tag/v0.1) · [All releases and source archives](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases)
 
-1. Extract the entire ZIP into a writable folder. Keep the launcher and its subfolders together.
+1. Extract the entire archive into a writable folder. Keep the launcher and its subfolders together.
 2. Put your ISO in `assets/`. For an extracted disc, use **Game files** to select the folder containing `default.xex`.
 3. Select **Install** to check your files. Select **Install** again after verification. The launcher compiles the game and prepares shaders. First setup takes several minutes.
 4. Choose **Play** and press **Enter** at the title screen. Back up existing saves before starting a new campaign.
 
-[![B.P.R.D. Edition launcher on Windows](docs/images/launcher.png)](docs/images/launcher.png)
+| Windows launcher | Linux launcher |
+| --- | --- |
+| [![Windows launcher](docs/images/launcher.png)](docs/images/launcher.png) | [![Linux launcher](docs/images/launcher-linux.png)](docs/images/launcher-linux.png) |
 
-The [installation guide](docs/INSTALL.md) covers supported media, RecompLauncher, saves and troubleshooting. Version 0.1 uses manual downloads from GitHub.
+## Launcher updates
+
+**Already have the original Windows 0.1?** If Settings has no **Check for updates** button, [install the refreshed ZIP once](docs/INSTALL.md#updating-an-existing-installation). Both builds use the same v0.1 release page.
+
+For future versions, close the game and choose **Settings → Check for updates**. Confirm the offered update and the launcher downloads the matching package, verifies it, installs it and restarts. RecompLauncher handles updates for installations it manages.
+
+See the [installation guide](docs/INSTALL.md) for supported media, saves and troubleshooting.
 
 ## Optional chapters
 
@@ -74,7 +83,7 @@ Tests covered two local clients. Public matchmaking, remote invitations and onli
 
 Shader preparation draws on captures from all 30 campaign mission starts and 10 prototype mission starts. Supported Direct3D 12 devices also prepare known pipelines. New effects and driver changes can still cause brief pauses. See [what we tested](docs/RELEASE_NOTES_0.1.md#what-we-checked).
 
-[Report an issue](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/issues) with the build version, Windows version, GPU, graphics API, frame cap, mission and steps to reproduce. Include a screenshot or short clip if possible. Keep disc files, saves and account data private.
+[Report an issue](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/issues) with the build version, operating system, GPU, graphics API, frame cap, mission and steps to reproduce. Include a screenshot or short clip if possible. Keep disc files, saves and account data private.
 
 ## Credits
 

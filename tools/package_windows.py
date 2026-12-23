@@ -3,11 +3,14 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 import tomllib
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "launcher"))
+from check_updates import release_info
 BUILD = ROOT / "out/build/release"
 GAME = "out/build/release/"
 PYTHON = "out/launcher/python/"
@@ -22,7 +25,7 @@ COMPILER = ("clang.exe", "lld-link.exe", "xex_recomp.exe", "Hellboy.lib", "LLVM-
 BINARIES = ("Hellboy.exe", "dxcompiler.dll", "dxil.dll", "avcodec-62.dll", "avutil-60.dll",
             "swresample-6.dll")
 PY_MODULES = ("_bz2.pyd", "_ctypes.pyd", "_hashlib.pyd", "_lzma.pyd", "_socket.pyd", "_ssl.pyd",
-              "libcrypto-3-x64.dll", "libffi-8.dll", "libssl-3-x64.dll", "pyexpat.pyd", "select.pyd",
+              "libcrypto-3.dll", "libffi-8.dll", "libssl-3.dll", "zlib1.dll", "pyexpat.pyd", "select.pyd",
               "unicodedata.pyd")
 PY_PACKAGES = ("collections", "concurrent", "ctypes", "email", "encodings", "html", "http",
                "importlib", "json", "logging", "re", "tomllib", "urllib", "xml", "zipfile")
@@ -61,9 +64,12 @@ def notices():
 
 
 def inputs(python, redist):
+    if not release_info(ROOT / "launcher/release.json"):
+        raise ValueError("Set the release repository and version before packaging.")
     for name in ("Hellboy Launcher.exe", "recomplauncher.json", "tools/extract_xdvdfs.py",
                  "launcher/setup_backend.py", "launcher/shader_setup.py", "launcher/portable_build.py",
-                 "launcher/check_updates.py", "launcher/files.sha256"):
+                 "launcher/check_updates.py", "launcher/install_update.py", "launcher/release.json",
+                 "launcher/files.sha256"):
         yield name, ROOT / name
     yield "assets/SETUP.txt", ROOT / "launcher/SETUP.txt"
     yield "README.md", ROOT / "launcher/PORTABLE.md"

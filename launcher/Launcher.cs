@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -15,6 +16,8 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("Hellboy: The Science of Evil — B.P.R.D. Edition")]
 [assembly: AssemblyProduct("Hellboy: The Science of Evil — B.P.R.D. Edition")]
+[assembly: AssemblyFileVersion("0.1.0.0")]
+[assembly: AssemblyInformationalVersion("0.1")]
 
 namespace HellboyLauncher
 {
@@ -111,11 +114,13 @@ namespace HellboyLauncher
             string previous = Path.Combine(Runtime.LogsDir, "hellboy.log");
             if (File.Exists(previous)) ShowLog(previous);
             BindSetup();
-            if (File.Exists(Path.Combine(Runtime.PayloadDir,"release.json")) &&
-                Environment.GetEnvironmentVariable("RECOMPLAUNCHER") != "1")
+            if (File.Exists(Path.Combine(Runtime.PayloadDir,"release.json")))
             {
+                bool managed = Environment.GetEnvironmentVariable("RECOMPLAUNCHER") == "1";
                 Button("CheckUpdate").Visibility = Visibility.Visible;
-                Click("CheckUpdate", CheckUpdates);
+                Button("CheckUpdate").IsEnabled = !managed;
+                if (managed) Label("ReleaseInfo").Text = "RecompLauncher manages updates.";
+                else Click("CheckUpdate", CheckUpdates);
             }
             LoadPreferences();
             foreach (string name in new[] { "Minimize", "Reduce", "Skip" })
@@ -151,7 +156,7 @@ namespace HellboyLauncher
                 watch.Start(); input.Start(); Motion();
             };
             Window.Closing += delegate(object sender, System.ComponentModel.CancelEventArgs e) {
-                if (busy) { e.Cancel = true; CancelSetup(true); }
+                if (busy) { e.Cancel = true; if (!installingUpdate) CancelSetup(true); }
             };
             Window.Closed += delegate {
                 closed = true;
@@ -235,22 +240,97 @@ namespace HellboyLauncher
             }
         }
 
+        bool installingUpdate;
+        string updateTag;
+
+        async Task<string> RunUpdateHelper(string script, string arguments)
+        {
+            using (var process = Process.Start(Runtime.PythonCommand(script, arguments)))
+            {
+                var errors = process.StandardError.ReadToEndAsync();
+                string result = null, line;
+                while ((line = await process.StandardOutput.ReadLineAsync()) != null)
+                {
+                    var parts = line.Split(new[] { ' ' }, 3);
+                    int percent;
+                    if (parts.Length == 3 && parts[0] == "PROGRESS" &&
+                        Int32.TryParse(parts[1], out percent) && percent >= 0 && percent <= 100)
+                    {
+                        Label("ReleaseInfo").Text = percent + "%   /   " + parts[2];
+                    }
+                    else if (line.Length > 0) result = result == null ? line : result + "\n" + line;
+                }
+                string error = (await errors).Trim();
+                await Task.Run(() => process.WaitForExit());
+                if (process.ExitCode != 0)
+                    throw new InvalidOperationException(error.Length > 0 ? error :
+                        installingUpdate ? "Installation failed. Check for updates again." : result ?? "Unable to check for updates.");
+                return result ?? "";
+            }
+        }
+
         async void CheckUpdates()
         {
-            Button("CheckUpdate").IsEnabled = false;
+            var button = Button("CheckUpdate");
+            if (!button.IsEnabled || busy) return;
+            var info = Label("ReleaseInfo");
+            info.Foreground = (Brush)Window.Resources["Muted"];
+            bool restart = false;
+            button.IsEnabled = false;
             try
             {
-                using (var process = Process.Start(Runtime.PythonCommand("check_updates.py", "")))
+                if (running || Runtime.IsRunning())
+                    throw new InvalidOperationException("Close Hellboy before updating.");
+                if (updateTag == null)
                 {
-                    var errors = process.StandardError.ReadToEndAsync();
-                    var result = await process.StandardOutput.ReadToEndAsync();
-                    await errors;
-                    if (!closed)
-                        MessageBox.Show(Window, String.IsNullOrWhiteSpace(result) ? "Unable to check for updates." : result.Trim(), Window.Title);
+                    info.Text = "Checking for updates…";
+                    string result = await RunUpdateHelper("check_updates.py", "");
+                    if (closed) return;
+                    if (!result.StartsWith("update|", StringComparison.Ordinal))
+                    {
+                        info.Text = result.Length > 0 ? result : "Unable to check for updates.";
+                        return;
+                    }
+                    string tag = result.Substring(7);
+                    if (!System.Text.RegularExpressions.Regex.IsMatch(tag,
+                        @"\Av?(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){1,2}\z"))
+                        throw new InvalidDataException("Invalid update version. Check again.");
+                    updateTag = tag;
+                    info.Text = "An update is available. Installing it will restart the launcher.";
+                    return;
                 }
+
+                // Only a second click on the versioned install button authorizes replacement.
+                string version = updateTag;
+                updateTag = null;
+                busy = installingUpdate = true;
+                Window.IsEnabled = false;
+                button.Content = "Installing " + version;
+                info.Text = "Checking installed files…";
+                string reply;
+                using (var current = Process.GetCurrentProcess())
+                    reply = await RunUpdateHelper("install_update.py", "--install " + version + " --wait-pid " + current.Id);
+                if (reply != "restart") throw new InvalidDataException("The updater did not confirm the restart. Check again.");
+                restart = true;
             }
-            catch (Exception ex) { if (!closed) MessageBox.Show(Window, ex.Message, Window.Title); }
-            finally { Button("CheckUpdate").IsEnabled = true; }
+            catch (Exception error)
+            {
+                info.Foreground = Brushes.Orange;
+                info.Text = error.GetBaseException().Message;
+            }
+            finally
+            {
+                if (installingUpdate)
+                {
+                    busy = installingUpdate = false;
+                    Window.IsEnabled = true;
+                    if (!restart) Guard(Refresh);
+                }
+                button.Content = updateTag == null ? "Check for updates" : "Install " + updateTag + " and restart";
+                button.IsEnabled = true;
+                if (!closed && !restart && page == "Preferences" && Window.IsActive) button.Focus();
+            }
+            if (restart) Window.Close();
         }
 
         void LoadPreferences()
@@ -330,7 +410,7 @@ namespace HellboyLauncher
         {
             if (key == Key.Escape || key == Key.Back)
             {
-                if (busy) CancelSetup(false);
+                if (busy && !installingUpdate) CancelSetup(false);
                 else if (page != "Home") ShowPage("Home");
                 return true;
             }

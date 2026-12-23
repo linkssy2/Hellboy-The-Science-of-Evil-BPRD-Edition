@@ -73,7 +73,11 @@ bool ReadPrograms(const std::filesystem::path& dir, std::vector<Program>& progra
 
 bool Compile(const Program& program, const Variant& variant, Bytes& dxil) {
     const bool vertex = program.stage == ShaderStage::Vertex;
+#ifdef _WIN32
     for (auto target : {ShaderTarget::Dxil, ShaderTarget::Dxbc, ShaderTarget::Spirv}) {
+#else
+    for (auto target : {ShaderTarget::Spirv}) {
+#endif
         gpu::ShaderOptions options;
         options.alpha_test = variant.alpha_test;
         options.vpos_reg = variant.vpos;
@@ -121,6 +125,11 @@ int PrepareShaders(const std::filesystem::path& dir) {
         }
     });
     for (auto& worker : workers) worker.join();
+#ifndef _WIN32
+    if (failed || !gpu::PrepareVulkanPassShaders() || !gpu::VerifyShaderCaches()) return 1;
+    LOGR("Compiled %zu/%zu and verified Vulkan cache", jobs.size(), jobs.size());
+    logx::Flush();
+#else
     if (failed || !gpu::PrepareD3D11PassShaders() || !gpu::PrepareD3D12PassShaders() ||
         !gpu::PrepareVulkanPassShaders() || !gpu::VerifyShaderCaches()) return 1;
     LOGR("Compiled %zu/%zu and verified all three caches", jobs.size(), jobs.size());
@@ -135,6 +144,7 @@ int PrepareShaders(const std::filesystem::path& dir) {
         LOGR("D3D12 pipeline preparation unavailable. Runtime creation remains enabled.");
         return 2;
     }
+#endif
     return 0;
 }
 }  // namespace hellboy

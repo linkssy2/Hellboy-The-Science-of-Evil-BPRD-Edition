@@ -23,6 +23,12 @@ To change aiming speed, drag **Mouse Sensitivity** on page 1 of **Options → Mo
 
 On an ultrawide monitor, go to **Options → Graphics → Advanced** and set **Aspect Ratio** to **Display**.
 
+## Updates
+
+Close the game and open **Settings → Check for updates** in the standalone launcher. If a newer stable build is available, choose **Install** with the displayed version. The launcher downloads the Windows package, verifies it, installs it and restarts. Follow the preparation prompt if the new version requires a rebuild. RecompLauncher manages its own installations.
+
+If Settings has no **Check for updates** button, download this refreshed Windows ZIP once. Both builds are labeled 0.1. Close the game and launcher, back up the files below, then extract the ZIP into your installation and replace matching files. Keep your own `assets` and profile folders. Open **Game files**, let the launcher detect the installed disc and select **Install** to rebuild the local game code. Then run **Verify files**.
+
 ## Repair or move
 
 - Put the entire installation on a local writable drive. If you move the installation to another PC, refresh game files and shaders in the launcher. Keep generated caches local to each PC.
