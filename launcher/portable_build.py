@@ -19,7 +19,7 @@ def verify_kit(build, manifest):
     payload = manifest.read_bytes()
     files = json.loads(payload)
     if not isinstance(files, dict) or "compiler/xex_recomp.exe" not in files or "Hellboy.exe" not in files:
-        raise ValueError("Restore launcher/portable.json from the Windows ZIP.")
+        raise ValueError("Restore support/payload/portable.json from the Windows ZIP.")
     for name, expected in files.items():
         path = local(build / name)
         if not path.is_relative_to(build) or not path.is_file() or digest(path) != expected:

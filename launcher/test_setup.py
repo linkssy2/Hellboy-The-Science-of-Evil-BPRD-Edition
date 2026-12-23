@@ -303,6 +303,27 @@ class SetupTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "matching"):
             self.run_setup()
 
+    def test_portable_setup_paths(self):
+        payload = self.root / "Windows kit" / "support/payload"
+        (payload / "tools").mkdir(parents=True)
+        (payload / "setup_backend.py").write_bytes(Path(setup.__file__).read_bytes())
+        (payload / "tools/extract_xdvdfs.py").write_bytes(Path(setup.dvd.__file__).read_bytes())
+        # A packaged process may be started from an unrelated directory.
+        check = """import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import setup_backend as backend
+root = Path(sys.argv[2])
+assert backend.ASSETS == root / 'assets'
+assert backend.BUILD == root / 'game'
+assert Path(backend.dvd.__file__) == root / 'support/payload/tools/extract_xdvdfs.py'
+with backend.exclusive():
+    assert (root / 'support/launcher/.setup.lock').is_file()
+"""
+        subprocess.run([sys.executable, "-I", "-B", "-c", check, payload, payload.parents[1]],
+                       cwd=self.root, check=True)
+        self.assertEqual([p.name for p in payload.parents[1].iterdir()], ["support"])
+
     def test_cli_cancel_is_read_only(self):
         cancel = self.root / "cancel"
         cancel.touch()

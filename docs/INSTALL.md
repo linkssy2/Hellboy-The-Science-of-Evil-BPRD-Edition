@@ -16,7 +16,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\Hellboy-BPRD-Windows-x64.zip
 
 ## Windows setup
 
-1. Extract the entire ZIP to a new folder. Keep the launcher and its subfolders together.
+1. Extract the ZIP and open `Hellboy-BPRD-Windows-x64`. You should see **Hellboy Launcher.exe**, `recomplauncher.json` and three folders. Put your own files in `assets/`. Keep `game/` and `support/` beside the launcher.
 2. Place your ISO in `assets/`. Open **Hellboy Launcher.exe** and select **Install** to verify the disc. For a disc stored elsewhere, open **Game files** and use **Choose ISO** or **Choose folder**.
 3. When **Ready to install** appears, select **Install** again. The launcher copies the required files, compiles the game on your PC and prepares shaders for Direct3D 12, Direct3D 11 and Vulkan. On supported hardware it also prepares Direct3D 12 pipelines. Leave the launcher open until setup finishes.
 4. Return to the launcher home screen and select **Play**. Press **Enter** at the title screen. Choose **Single Player → New Game** to begin the campaign. **New Game replaces existing progress.**
@@ -39,11 +39,12 @@ Place the ISO in `assets/` or select the disc in **Game files**. Choose **Instal
 
 ## Updating an existing installation
 
-**Original Windows 0.1** needs one manual download. The refreshed launcher uses the same version number. To tell them apart, look for **Check for updates** in Settings.
+**Windows 0.1 with an `out/` folder** needs a one-time manual move. The new ZIP uses `game/` and `support/`. The version number stays at 0.1.
 
-1. Close Hellboy and the launcher. Back up your [saves and settings](#saves-and-settings).
-2. Extract the refreshed Windows ZIP into your existing installation, replacing matching files. Keep your `assets/` folder, installed chapters and profile. Make sure you have a single **Hellboy Launcher.exe** at the top level.
-3. Open **Game files**. Let it find the installed disc and select **Install** to rebuild the local game code. Choose **Verify files** when setup completes.
+1. Close the game and launcher. Extract the ZIP to a separate writable folder. Keep the previous installation as a backup.
+2. Copy the old disc files and `dlc-packages/` into the new `assets/`. Leave `.hellboy-ready.json` behind. You can also select your original ISO during setup.
+3. In the new launcher, select **Install**, wait for setup to finish and choose **Verify files**. Close the launcher.
+4. Copy `hdd/` and `settings.toml` from the old `out/build/release/` into the new `game/`. If present, copy `out/launcher/preferences.ini` to `support/launcher/preferences.ini`. Verify your progress before retiring the old installation.
 
 **Future versions on both platforms** use **Settings → Check for updates** in the standalone launcher. Confirm the offered version to download, verify, install and restart automatically. The launcher stays offline until you request a check. If a new runtime needs preparation, use **Game files** to prepare the installed disc again. RecompLauncher manages its own updates.
 
@@ -67,10 +68,10 @@ Close the game and launcher before backing up your files. The **Saves** button o
 
 | Data | Windows | Linux |
 | --- | --- | --- |
-| Saves, achievements, profile and Guide account data | `out/build/release/hdd/` | `game/hdd/` |
-| Graphics, audio and input settings | `out/build/release/settings.toml` | `game/settings.toml` |
-| Launcher preferences | `out/launcher/preferences.ini` | `out/launcher/linux.json` |
-| Local shader and pipeline caches | `out/build/release/cache/` | `game/cache/` |
+| Saves, achievements, profile and Guide account data | `game/hdd/` | `game/hdd/` |
+| Graphics, audio and input settings | `game/settings.toml` | `game/settings.toml` |
+| Launcher preferences | `support/launcher/preferences.ini` | `out/launcher/linux.json` |
+| Local shader and pipeline caches | `game/cache/` | `game/cache/` |
 
 Keep your profile and account files private. When moving to another PC, prepare the game there first and restore your own profile and settings. Build new graphics caches on that PC.
 
@@ -85,4 +86,4 @@ Keep your profile and account files private. When moving to another PC, prepare 
 | A new effect causes a pause | New effects can compile during play. Keep caches between sessions. Use **Game files → Build shaders** to refresh them. |
 | A display change makes the picture unreadable | Press **Esc** or let the 15-second preview expire to restore the previous settings. |
 
-For setup errors, check `out/build/release/logs/` on Windows or `game/logs/` on Linux. For a gameplay issue, enable diagnostics in launcher settings. Remove personal paths and account details before sharing log excerpts.
+For setup errors, check `game/logs/`. For a gameplay issue, enable diagnostics in launcher settings. Remove personal paths and account details before sharing log excerpts.

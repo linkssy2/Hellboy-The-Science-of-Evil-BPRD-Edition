@@ -11,9 +11,11 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "launcher"))
 from check_updates import release_info
+from install_update import owned
 BUILD = ROOT / "out/build/release"
-GAME = "out/build/release/"
-PYTHON = "out/launcher/python/"
+GAME = "game/"
+PAYLOAD = "support/payload/"
+PYTHON = PAYLOAD + "python/"
 NAME = "Hellboy-BPRD-Windows-x64"
 PROGRAMS = Path("C:/Program Files (x86)")
 VC = PROGRAMS / "Microsoft Visual Studio/2022/BuildTools/VC/Redist/MSVC"
@@ -66,17 +68,18 @@ def notices():
 def inputs(python, redist):
     if not release_info(ROOT / "launcher/release.json"):
         raise ValueError("Set the release repository and version before packaging.")
-    for name in ("Hellboy Launcher.exe", "recomplauncher.json", "tools/extract_xdvdfs.py",
-                 "launcher/setup_backend.py", "launcher/shader_setup.py", "launcher/portable_build.py",
-                 "launcher/check_updates.py", "launcher/install_update.py", "launcher/release.json",
-                 "launcher/files.sha256"):
-        yield name, ROOT / name
+    yield "Hellboy Launcher.exe", ROOT / "out/launcher/portable/Hellboy Launcher.exe"
+    yield "recomplauncher.json", ROOT / "recomplauncher.json"
+    for name in ("setup_backend.py", "shader_setup.py", "portable_build.py", "check_updates.py",
+                 "install_update.py", "release.json", "files.sha256"):
+        yield PAYLOAD + name, ROOT / "launcher" / name
     yield "assets/SETUP.txt", ROOT / "launcher/SETUP.txt"
-    yield "README.md", ROOT / "launcher/PORTABLE.md"
-    yield "launcher/windows-defaults.txt", ROOT / "config/windows-defaults.txt"
+    yield "support/Read me.md", ROOT / "launcher/PORTABLE.md"
+    yield PAYLOAD + "windows-defaults.txt", ROOT / "config/windows-defaults.txt"
+    yield PAYLOAD + "tools/extract_xdvdfs.py", ROOT / "tools/extract_xdvdfs.py"
     yield from python_files(python)
     for name, source in notices():
-        yield "licenses/" + name, source
+        yield "support/licenses/" + name, source
     for name in (*BINARIES, "FFmpeg-LICENSE.txt"):
         yield GAME + name, BUILD / name
     for name in CRT:
@@ -112,9 +115,15 @@ def package(target, python, redist):
             for name, source in inputs(python, redist):
                 if source.resolve() != source or not source.is_file():
                     raise ValueError(f"Missing or redirected input {source}")
-                if name.casefold() in checksums:
-                    raise ValueError(f"Duplicate path {name}")
+                if name.casefold() in checksums or not owned(name):
+                    raise ValueError(f"Duplicate or invalid package path {name}")
                 data = source.read_bytes()
+                if name == "recomplauncher.json":
+                    data = data.replace(b"{install}/out/build/release/", b"{install}/game/")
+                    if b"{install}/out/" in data or "{install}/game/Hellboy.exe" not in json.loads(data)["prepare"]["done"]:
+                        raise ValueError("Unexpected RecompLauncher layout.")
+                if name == "Hellboy Launcher.exe" and r"support\payload".encode("utf-16-le") not in data:
+                    raise ValueError("Rebuild the portable launcher with tools/build_launcher.ps1 -Portable.")
                 if (not data and not name.endswith(".py")) or (name.endswith((".exe", ".dll", ".pyd")) and not data.startswith(b"MZ")):
                     raise ValueError(f"Invalid package input {source}")
                 if name == GAME + "Hellboy.exe" and b"Hellboy shader preparation v1" not in data:
@@ -129,11 +138,12 @@ def package(target, python, redist):
                 if name.startswith(GAME) and not name.endswith(".txt"):
                     recipe[name.removeprefix(GAME)] = sha
                 checksums[name.casefold()] = f"{sha}  {name}\n"
-                archive.writestr(name, data)
+                archive.writestr(f"{NAME}/{name}", data)
             manifest = json.dumps(recipe, sort_keys=True, indent=2).encode()
-            archive.writestr("launcher/portable.json", manifest)
-            checksums["launcher/portable.json"] = hashlib.sha256(manifest).hexdigest() + "  launcher/portable.json\n"
-            archive.writestr("SHA256SUMS", "".join(checksums.values()).encode())
+            name = PAYLOAD + "portable.json"
+            archive.writestr(f"{NAME}/{name}", manifest)
+            checksums[name] = f"{hashlib.sha256(manifest).hexdigest()}  {name}\n"
+            archive.writestr(f"{NAME}/support/SHA256SUMS", "".join(checksums.values()).encode())
         with ZipFile(staged) as archive:
             if archive.testzip() or len(archive.namelist()) != len(checksums) + 1:
                 raise ValueError("Invalid Windows ZIP.")

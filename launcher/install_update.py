@@ -21,23 +21,26 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from check_updates import LIMIT, PACKAGE, WINDOWS, install_asset, latest_release, release_info, version
 
-IDENTITY = "launcher/release.json"
-SUMS = "SHA256SUMS"
+PAYLOAD = "support/payload/" if WINDOWS else "launcher/"
+TOOLS = PAYLOAD + "tools/" if WINDOWS else "tools/"
+LICENSES = "support/licenses/" if WINDOWS else "licenses/"
+IDENTITY = PAYLOAD + "release.json"
+SUMS = "support/SHA256SUMS" if WINDOWS else "SHA256SUMS"
 READY = "assets/.hellboy-ready.json"
-PYTHON = "out/launcher/python/"
-GAME = "out/build/release/" if WINDOWS else "game/"
+PYTHON = PAYLOAD + "python/"
+GAME = "game/"
 LAUNCHER = "Hellboy Launcher.exe" if WINDOWS else "Hellboy.sh"
 HOST = GAME + ("Hellboy.exe" if WINDOWS else "Hellboy")
-REQUIRED = {LAUNCHER, HOST, IDENTITY, "README.md", "recomplauncher.json", "assets/SETUP.txt",
-            "tools/extract_xdvdfs.py", "launcher/files.sha256", "launcher/check_updates.py",
-            "launcher/install_update.py", "launcher/setup_backend.py", "launcher/shader_setup.py"}
+REQUIRED = {LAUNCHER, HOST, IDENTITY, "recomplauncher.json", "assets/SETUP.txt", TOOLS + "extract_xdvdfs.py",
+            *(PAYLOAD + name for name in ("files.sha256", "check_updates.py", "install_update.py",
+                                           "setup_backend.py", "shader_setup.py"))}
 if WINDOWS:
-    REQUIRED.update({PYTHON + "python.exe", PYTHON + "python312._pth", "launcher/portable_build.py",
-                     "launcher/portable.json", "launcher/windows-defaults.txt"})
+    REQUIRED.update({"support/Read me.md", PYTHON + "python.exe", PYTHON + "python312._pth",
+                     PAYLOAD + "portable_build.py", PAYLOAD + "portable.json", PAYLOAD + "windows-defaults.txt"})
 else:
     PROGRAMS = {LAUNCHER, HOST, "linux/recomplauncher.sh", "game/compiler/clang++",
                 "game/compiler/ld.lld", "game/compiler/xex_recomp"}
-    REQUIRED.update(PROGRAMS, {"linux/frontend.py", "linux/setup.py", "linux/build_guest.py"})
+    REQUIRED.update(PROGRAMS, {"README.md", "linux/frontend.py", "linux/setup.py", "linux/build_guest.py"})
 
 
 class RollbackError(RuntimeError):
@@ -57,13 +60,13 @@ def owned(name):
     if not name.isascii() or any(not part or part.endswith((" ", ".")) or PureWindowsPath(part).is_reserved()
                                  or re.search(r'[\\:*?"<>|~\x00-\x1f\x7f]', part) for part in name.split("/")):
         return False
-    if name in REQUIRED or name.startswith(("licenses/", GAME + "compiler/config/", GAME + "compiler/include/")):
+    if name in REQUIRED or name.startswith((LICENSES, GAME + "compiler/config/", GAME + "compiler/include/")):
         return True
     if WINDOWS:
         return (name.startswith(PYTHON) or name == GAME + "FFmpeg-LICENSE.txt"
-                or bool(re.fullmatch(r"out/build/release/compiler/(Hellboy\.lib|LLVM-LICENSE\.txt|clang\.exe|"
+                or bool(re.fullmatch(r"game/compiler/(Hellboy\.lib|LLVM-LICENSE\.txt|clang\.exe|"
                                      r"lld-link\.exe|xex_recomp\.exe)", name))
-                or bool(re.fullmatch(r"out/build/release/(compiler/)?(avcodec-\d+|avutil-\d+|swresample-\d+|dxcompiler|dxil|"
+                or bool(re.fullmatch(r"game/(compiler/)?(avcodec-\d+|avutil-\d+|swresample-\d+|dxcompiler|dxil|"
                                      r"msvcp\d+(_atomic_wait)?|vcruntime\d+(_1)?)\.dll", name)))
     return (name.startswith(("game/lib/", "game/compiler/lib/"))
             or bool(re.fullmatch("game/compiler/[^/]+", name))
@@ -159,13 +162,15 @@ def extract(archive, new):
             files[name] = digest(target)
 
     if WINDOWS:
+        prefix = PACKAGE.removesuffix(".zip") + "/"
         with zipfile.ZipFile(archive) as package:
             for entry in package.infolist():
-                require(entry.orig_filename == entry.filename and not entry.external_attr & 0x400
+                require(entry.filename.startswith(prefix) and entry.orig_filename == entry.filename
+                        and not entry.external_attr & 0x400
                         and not entry.flag_bits & 1 and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG)
                         and entry.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED))
                 with package.open(entry) as source:
-                    save(entry.filename, entry.file_size, source)
+                    save(entry.filename.removeprefix(prefix), entry.file_size, source)
     else:
         import tarfile
         prefix = PACKAGE.removesuffix(".tar.gz") + "/"
@@ -200,9 +205,9 @@ def plan(root, new):
         if digest(local(root, name)) == old[name]:
             changes[name] = (old[name], None)
     # Leave a prepared game alone for launcher-only updates.
-    if any(n == HOST or n.startswith((GAME + "compiler/", "game/lib/", "tools/")) or
-           n in ("launcher/portable_build.py", "launcher/portable.json", "linux/build_guest.py",
-                 "launcher/shader_setup.py", "launcher/files.sha256") for n in changes):
+    if any(n == HOST or n.startswith((GAME + "compiler/", "game/lib/", TOOLS)) or
+           n in (PAYLOAD + "portable_build.py", PAYLOAD + "portable.json", "linux/build_guest.py",
+                 PAYLOAD + "shader_setup.py", PAYLOAD + "files.sha256") for n in changes):
         marker = digest(local(root, READY))
         if marker is not None:
             changes[READY] = (marker, None)
@@ -394,8 +399,8 @@ def main():
     parser.add_argument("--wait-pid", type=int, default=0)
     args = parser.parse_args()
     require(os.environ.get("RECOMPLAUNCHER") != "1", "RecompLauncher manages updates for this installation.")
-    require(HERE.name == "launcher", "Use the standalone Hellboy launcher.")
-    root = HERE.parent
+    root = HERE.parents[1] if WINDOWS else HERE.parent
+    require(HERE == root / PAYLOAD, "Use the standalone Hellboy launcher.")
     if args.finish:
         require(WINDOWS)
         finish(root)

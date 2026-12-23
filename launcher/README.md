@@ -2,6 +2,8 @@
 
 The [portable Windows package](PORTABLE.md) includes its own compiler and Python runtime. Follow the steps below when working from the project folder.
 
+For a Windows distribution, run `./tools/build_launcher.ps1 -Portable` before packaging. Use the executable under `out/launcher/portable/`. That build reads `game/` and `support/payload/` and stores preferences under `support/launcher/`. The project launcher uses the development paths below.
+
 Start **Hellboy Launcher.exe** from the project root. Keep the launcher, `launcher/`, `tools/extract_xdvdfs.py`, `assets/` and the Windows build in `out/build/release/` together. Run `./tools/build_launcher.ps1` in PowerShell to rebuild the launcher with the .NET Framework 4.8 compiler. Setup and verification use Python 3.11 or later. Launching a prepared game does not need Python.
 
 ## Game files

@@ -4,9 +4,9 @@
 
 The refreshed **0.1** release adds **native Linux x86-64** alongside **Windows x64** and brings launcher updates to both platforms. The launcher builds the game from your USA/Europe Xbox 360 disc, media ID `67B56283`. No title update or DLC is required.
 
-## Updating from the first Windows build
+## Updating from earlier Windows builds
 
-If Settings has no **Check for updates** button, follow the [one-time Windows upgrade](INSTALL.md#updating-an-existing-installation). The version number stays at 0.1. Future builds appear under **Settings → Check for updates**. After you confirm, the standalone launcher downloads the right package, checks its SHA-256 and file manifest, installs it and restarts.
+If the launcher sits beside an `out/` folder, follow the [one-time Windows upgrade](INSTALL.md#updating-an-existing-installation). The new ZIP contains one folder with the launcher, `recomplauncher.json`, `assets/`, `game/` and `support/`. The version stays at 0.1. Future builds appear under **Settings → Check for updates**. After you confirm, the standalone launcher downloads the right package, checks its SHA-256 and file manifest, installs it and restarts.
 
 ## Highlights
 
@@ -18,7 +18,7 @@ If Settings has no **Check for updates** button, follow the [one-time Windows up
 
 ## What we checked
 
-**Windows.** A fresh installation compiled the game with bundled tools. A second setup reused the verified game module. We also installed the refreshed ZIP over a copy of the original 0.1 installation. The test save, settings and both prototype chapters survived. Gameplay checks used an instrumented host with private profiles and the locally built game modules. We loaded **Double Trouble**, **Final Cliffs** and **Lights and Action**.
+**Windows.** A fresh installation compiled the game with bundled tools. A second setup reused the verified game module. We verified the new save and settings paths with a private test profile and both prototype chapters. Gameplay checks used an instrumented host with private profiles and locally built game modules. We loaded **Double Trouble**, **Final Cliffs** and **Lights and Action**.
 
 **Linux.** We tested the native build on Ubuntu 22.04 under WSL with a virtual X11 display, software Vulkan (llvmpipe) and dummy audio. Testing covered ISO installation, the Vulkan shader cache, the GTK launcher, both DLC installers, the opening of Chapter 1, pause and the Guide. Physical GPU performance, audio output, controllers and Steam Deck remain unverified.
 
@@ -36,7 +36,7 @@ The shader preparation work covered the openings of all 30 base missions and 10 
 ## SHA-256 checksums
 
 ```text
-422499b464a636ba858cfc6ff58bcd0f42b6e4bcce647c9df1193207d74619b8  Hellboy-BPRD-Windows-x64.zip
+7be75fe8eb4e2ee2ae19ea57d26068747e0448895f1ac70dd69818bd43430818  Hellboy-BPRD-Windows-x64.zip
 fe2644b7b89fb45feb33a608576442097bef351cac6f95fcc5a22f27b3c67c28  Hellboy-BPRD-Linux-x86_64.tar.gz
 ```
 

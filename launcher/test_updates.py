@@ -19,7 +19,7 @@ REPO = "example/Hellboy"
 TAG = "v1.2.0"
 
 
-def package(version, extra=None):
+def package(version, extra=None, zip_prefix="Hellboy-BPRD-Windows-x64/"):
     data = {name: b"same" for name in sorted(update.REQUIRED)}
     data[update.IDENTITY] = json.dumps({"repo": REPO, "version": version}).encode()
     data[update.HOST] = version.encode()
@@ -29,7 +29,7 @@ def package(version, extra=None):
     if update.WINDOWS:
         with ZipFile(stream, "w") as archive:
             for name, raw in data.items():
-                archive.writestr(name, raw)
+                archive.writestr(zip_prefix + name, raw)
     else:
         with tarfile.open(fileobj=stream, mode="w:gz") as archive:
             for name, raw in data.items():
@@ -53,9 +53,9 @@ class ReleaseTests(unittest.TestCase):
         work = Path(stack.enter_context(TemporaryDirectory())).resolve()
         self.base, self.stage = work / "Test installation", work / "stage"
         self.stage.mkdir()
-        self.data = package("1.2.0", {"licenses/new.txt": b"new"})
+        self.data = package("1.2.0", {update.LICENSES + "new.txt": b"new"})
         self.release = release(self.data)
-        update.extract(io.BytesIO(package("1.1.0", {"licenses/old.txt": b"old"})), self.base)
+        update.extract(io.BytesIO(package("1.1.0", {update.LICENSES + "old.txt": b"old"})), self.base)
         self.identity = self.base / update.IDENTITY
         stack.enter_context(patch.object(check, "RELEASE", self.identity))
         stack.enter_context(patch.dict(os.environ, RECOMPLAUNCHER="0"))
@@ -114,7 +114,8 @@ class ReleaseTests(unittest.TestCase):
                 update.download(REPO, TAG, self.release["assets"][0], self.stage / "test.zip")
 
     def test_scope_and_preservation(self):
-        protected = ("out/launcher/preferences.ini", "assets/default.xex", "assets/dlc-packages/4B4E07D3/00000002/test",
+        protected = ("out/launcher/preferences.ini", "support/launcher/preferences.ini",
+                     "assets/default.xex", "assets/dlc-packages/4B4E07D3/00000002/test",
                      *(update.GAME + file for file in ("hdd/profile.bin", "settings.toml", "cache/pipelines.bin",
                                                         "Hellboy.dll", "Hellboy.so", "compiler/work/Hellboy/built.txt")))
         for name in protected:
@@ -128,7 +129,7 @@ class ReleaseTests(unittest.TestCase):
         update.commit(self.base, self.stage, update.plan(self.base, new))
         self.assertEqual(check.release_info(self.identity)[2], (1, 2, 0))
         self.assertFalse((self.base / update.READY).exists())
-        self.assertFalse((self.base / "licenses/old.txt").exists())
+        self.assertFalse((self.base / update.LICENSES / "old.txt").exists())
         if not update.WINDOWS:
             self.assertTrue(os.access(self.base / update.HOST, os.X_OK))
         for name in protected:
@@ -137,10 +138,29 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(update.digest(self.base / name), expected)
 
     def test_invalid_paths(self):
-        for i, n in enumerate(("../test", "licenses/../escape", "game/hdd/save", "game/settings.toml",
-                               "licenses/NUL", "licenses/test:other", "licenses/Name.", "launcher/prefs.ini")):
+        for i, n in enumerate(("../test", update.LICENSES + "../escape", "game/hdd/save", "game/settings.toml",
+                               update.LICENSES + "NUL", update.LICENSES + "test:other", update.LICENSES + "Name.",
+                               update.PAYLOAD + "prefs.ini")):
             with self.assertRaises(ValueError):
                 update.extract(io.BytesIO(package("1.2.0", {n: b"x"})), self.stage / str(i))
+
+    @unittest.skipUnless(update.WINDOWS, "Windows ZIP layout")
+    def test_windows_layout(self):
+        self.assertEqual(self.identity, self.base / "support/payload/release.json")
+        self.assertEqual({p.name for p in self.base.iterdir()},
+                         {"Hellboy Launcher.exe", "assets", "game", "support", "recomplauncher.json"})
+        for name in ("game/Hellboy.exe", "support/SHA256SUMS", "support/payload/python/python.exe",
+                     "support/payload/tools/extract_xdvdfs.py", "support/Read me.md"):
+            self.assertTrue((self.base / name).is_file(), name)
+        for name in ("licenses/extra.txt", "out/build/release/Hellboy.exe", "tools/extract_xdvdfs.py",
+                     "launcher/release.json", "support/launcher/.setup.lock"):
+            self.assertFalse(update.owned(name), name)
+        for prefix in ("", "Other/"):
+            with self.assertRaises(ValueError):
+                update.extract(io.BytesIO(package("1.2.0", zip_prefix=prefix)), self.stage / "wrong")
+        with patch.object(check, "latest_release", return_value=self.release):
+            (self.base / update.SUMS).rename(self.base / "SHA256SUMS")
+            self.assertNotIn("update|", check.check())
 
     def test_launcher_only_keeps_preparation(self):
         new = self.stage / "new"

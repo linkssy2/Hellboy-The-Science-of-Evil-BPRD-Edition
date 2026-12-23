@@ -15,10 +15,11 @@ from zlib import error as ZlibError
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+PACKAGED = HERE.name == "payload" and HERE.parent.name == "support"
+ROOT = HERE.parents[1] if PACKAGED else HERE.parent
 ASSETS = ROOT / "assets"
-BUILD = ROOT / "out/build/release"
-sys.path[:0] = [str(HERE), str(ROOT / "tools")]
+BUILD = ROOT / ("game" if PACKAGED else "out/build/release")
+sys.path[:0] = [str(HERE), str((HERE if PACKAGED else ROOT) / "tools")]
 import extract_xdvdfs as dvd
 
 READY = ".hellboy-ready.json"
@@ -46,7 +47,7 @@ def manifest():
     # Normalize the checkout's line endings. The disc list excludes console system updates.
     raw = raw.replace(b"\r\n", b"\n")
     if hashlib.sha256(raw).hexdigest() != "358601d2f62572df9535c85f843c243eb0a60e923aed42cfd068c7acd764da67":
-        raise ValueError("Restore the original launcher/files.sha256 before installing.")
+        raise ValueError(f"Restore the original {(HERE / 'files.sha256').relative_to(ROOT)} before installing.")
     files = {}
     for line in raw.decode("ascii").splitlines():
         digest, size, name = line.split(" ", 2)
@@ -252,7 +253,7 @@ def check_runtime():
 
 @contextmanager
 def exclusive():
-    folder = local(ROOT / "out/launcher")
+    folder = local(ROOT / ("support/launcher" if PACKAGED else "out/launcher"))
     folder.mkdir(parents=True, exist_ok=True)
     with local(folder / ".setup.lock").open("a+b") as f:
         try:
@@ -371,6 +372,8 @@ def setup(args, progress):
         raise ValueError(f"Restore the shader preparation helper. {exc}") from exc
     files = manifest()
     portable = local(PORTABLE).is_file()
+    if PACKAGED and not portable:
+        raise ValueError("Restore support/payload/portable.json from the Windows ZIP.")
     if portable:
         try:
             import portable_build

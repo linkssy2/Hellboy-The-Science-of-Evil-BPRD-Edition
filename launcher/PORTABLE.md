@@ -1,6 +1,6 @@
 # Hellboy · B.P.R.D. Edition for Windows x64
 
-Extract the entire ZIP to a new writable folder. Keep the folder structure intact. The setup tools and Python runtime are included. The launcher uses .NET Framework 4.8.
+Extract the entire ZIP and open `Hellboy-BPRD-Windows-x64`. Keep **Hellboy Launcher.exe**, `recomplauncher.json` and the three folders together. Use `assets` for your disc and optional chapters. The `game` folder holds the runtime and your local profile. The `support` folder contains the setup tools, bundled Python, documentation and notices. The launcher uses .NET Framework 4.8.
 
 ## Install
 
@@ -27,12 +27,19 @@ On an ultrawide monitor, go to **Options → Graphics → Advanced** and set **A
 
 Close the game and open **Settings → Check for updates** in the standalone launcher. If a newer stable build is available, choose **Install** with the displayed version. The launcher downloads the Windows package, verifies it, installs it and restarts. Follow the preparation prompt if the new version requires a rebuild. RecompLauncher manages its own installations.
 
-If Settings has no **Check for updates** button, download this refreshed Windows ZIP once. Both builds are labeled 0.1. Close the game and launcher, back up the files below, then extract the ZIP into your installation and replace matching files. Keep your own `assets` and profile folders. Open **Game files**, let the launcher detect the installed disc and select **Install** to rebuild the local game code. Then run **Verify files**.
+### Moving from an earlier Windows 0.1
+
+If your installation contains `out/build/release`, download this ZIP once. The version stays at 0.1.
+
+1. Close Hellboy and both launchers. Extract the new ZIP to a separate writable folder. Keep the previous installation as a backup.
+2. Copy your disc files and `dlc-packages` from the old `assets` into the new `assets`. Leave the old `.hellboy-ready.json` behind. You can also select your original ISO during setup.
+3. Run **Install** and **Verify files** in the new launcher. Close it before restoring your profile.
+4. Copy `hdd` and `settings.toml` from the old `out/build/release` into `game`. Copy `out/launcher/preferences.ini` to `support/launcher/preferences.ini` if present. Keep your profile and account files private.
 
 ## Repair or move
 
 - Put the entire installation on a local writable drive. If you move the installation to another PC, refresh game files and shaders in the launcher. Keep generated caches local to each PC.
-- Use **Game files → Verify files** to check the installed disc and caches. For damaged files, select a verified source and use **Repair**. If setup reports a missing tool, extract the full ZIP again. Detailed compiler output is in `out/build/release/logs/compile.log`.
-- To back up progress, close Hellboy and preserve `out/build/release/hdd` and `out/build/release/settings.toml`. Keep account files private. The launcher stores its own preferences in `out/launcher/preferences.ini`.
+- Use **Game files → Verify files** to check the installed disc and caches. For damaged files, select a verified source and use **Repair**. If setup reports a missing tool, extract the full ZIP again. Detailed compiler output is in `game/logs/compile.log`.
+- To back up progress, close Hellboy and preserve `game/hdd` and `game/settings.toml`. The launcher stores its own preferences in `support/launcher/preferences.ini`.
 - RecompLauncher can use the included `recomplauncher.json`. Optional DLC remains in the standalone launcher.
-- See `licenses` and the license files beside the runtime, compiler and setup interpreter for third-party notices.
+- See `support/licenses` and the license files beside the runtime, compiler and setup interpreter for third-party notices.

@@ -97,7 +97,10 @@ def check():
         return "No numbered GitHub release has been published yet."
     tag = release["tag_name"]
     if version(tag) > installed:
-        if (RELEASE.parent.parent / "SHA256SUMS").is_file() and install_asset(release):
+        # Both packages keep the inventory one directory above the helper scripts.
+        payload = RELEASE.parent
+        portable = (payload.name == "payload" and payload.parent.name == "support") if WINDOWS else payload.name == "launcher"
+        if portable and (payload.parent / "SHA256SUMS").is_file() and install_asset(release):
             return "update|" + tag
         return f"Version {tag.removeprefix('v')} is available. https://github.com/{repo}/releases/tag/{tag}"
     return f"Version {current.removeprefix('v')} is up to date."

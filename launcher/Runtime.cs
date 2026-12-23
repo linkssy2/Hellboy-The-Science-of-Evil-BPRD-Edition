@@ -17,9 +17,15 @@ namespace HellboyLauncher
         internal static readonly string Root = Path.GetDirectoryName(typeof(Runtime).Assembly.Location);
 #endif
         internal static readonly string AssetsDir = Path.Combine(Root, "assets");
+#if LAUNCHER_PORTABLE
+        internal static readonly string GameDir = Path.Combine(Root, "game");
+        internal static readonly string PayloadDir = Path.Combine(Root, @"support\payload");
+        internal static readonly string CacheDir = Path.Combine(Root, @"support\launcher");
+#else
         internal static readonly string GameDir = Path.Combine(Root, @"out\build\release");
         internal static readonly string PayloadDir = Path.Combine(Root, "launcher");
         internal static readonly string CacheDir = Path.Combine(Root, @"out\launcher");
+#endif
         internal static readonly string LogsDir = Path.Combine(GameDir, "logs");
         internal static readonly string SavesDir = Path.Combine(GameDir, @"hdd\hdd\Content\E000000000000001\4B4E07D3\00000001");
         static readonly string GameExe = Path.Combine(GameDir, "Hellboy.exe");
@@ -236,6 +242,16 @@ namespace HellboyLauncher
             }
         }
 
+#if LAUNCHER_PORTABLE
+        internal static string Python()
+        {
+            string dir = Path.Combine(PayloadDir, "python");
+            foreach (string name in new[] { "python.exe", "python312.dll", "python312._pth" })
+                if (!Present(dir, name))
+                    throw new FileNotFoundException(@"Restore the bundled setup runtime in support\payload\python.");
+            return Path.Combine(dir, "python.exe");
+        }
+#else
         static IEnumerable<string> PythonDirectories()
         {
             yield return Path.Combine(CacheDir, "python");
@@ -269,6 +285,7 @@ namespace HellboyLauncher
             }
             throw new FileNotFoundException("Install Python 3.11 or newer to prepare or verify game files.");
         }
+#endif
 
         internal static ProcessStartInfo PythonCommand(string script, string arguments)
         {

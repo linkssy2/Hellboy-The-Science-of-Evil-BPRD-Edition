@@ -15,7 +15,7 @@ Play **Hellboy: The Science of Evil** natively on Windows or Linux with a mouse 
 
 | Download | Run after extracting |
 | --- | --- |
-| [Windows x64 · ZIP](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/latest/download/Hellboy-BPRD-Windows-x64.zip) | Open **Hellboy Launcher.exe** in the top folder. Choose Direct3D 12, Direct3D 11 or Vulkan in the game. |
+| [Windows x64 · ZIP](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/latest/download/Hellboy-BPRD-Windows-x64.zip) | Open `Hellboy-BPRD-Windows-x64` and run **Hellboy Launcher.exe** beside `assets`, `game` and `support`. Choose Direct3D 12, Direct3D 11 or Vulkan in the game. |
 | [Native Linux x86-64 · tar.gz](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/latest/download/Hellboy-BPRD-Linux-x86_64.tar.gz) | Run `./Hellboy.sh`. Uses Vulkan 1.3. See [Linux requirements](docs/INSTALL.md#native-linux-setup). |
 
 [Release notes and SHA-256 checksums](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/tag/v0.1) · [All releases and source archives](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases)
@@ -31,7 +31,7 @@ Play **Hellboy: The Science of Evil** natively on Windows or Linux with a mouse 
 
 ## Launcher updates
 
-**Already have the original Windows 0.1?** If Settings has no **Check for updates** button, [install the refreshed ZIP once](docs/INSTALL.md#updating-an-existing-installation). Both builds use the same v0.1 release page.
+**Already have Windows 0.1?** If your installation has an `out/` folder, [move to the new layout once](docs/INSTALL.md#updating-an-existing-installation). Extract to a separate folder and copy your saves after setup. Both packages use the same v0.1 release page.
 
 For future versions, close the game and choose **Settings → Check for updates**. Confirm the offered update and the launcher downloads the matching package, verifies it, installs it and restarts. RecompLauncher handles updates for installations it manages.
 

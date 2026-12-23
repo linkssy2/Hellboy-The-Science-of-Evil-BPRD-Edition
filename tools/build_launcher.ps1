@@ -1,4 +1,4 @@
-param([switch]$Testing)
+param([switch]$Testing, [switch]$Portable)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $source = Join-Path $root 'launcher'
@@ -53,6 +53,12 @@ foreach ($assembly in 'System','System.Core','System.Xaml','System.Web.Extension
 }
 $files = @("$source\Launcher.cs","$source\Runtime.cs","$source\RecompLauncher.cs","$source\Setup.cs","$source\Controller.cs","$source\Title.cs")
 $output = Join-Path $root 'Hellboy Launcher.exe'
+if ($Portable) {
+    $stage = Join-Path $stage 'portable'
+    [void][IO.Directory]::CreateDirectory($stage)
+    $output = Join-Path $stage 'Hellboy Launcher.exe'
+    $options += '/define:LAUNCHER_PORTABLE'
+}
 if ($Testing) {
     $output = Join-Path $stage 'LauncherTests.exe'
     $options += @('/target:exe','/define:LAUNCHER_TESTING','/main:HellboyLauncher.LauncherTests')
