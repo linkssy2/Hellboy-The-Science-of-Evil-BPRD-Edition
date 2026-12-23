@@ -1,0 +1,5 @@
+display_mode = "windowed"
+width = 1280
+height = 720
+fps_cap = 60
+async_shaders = false

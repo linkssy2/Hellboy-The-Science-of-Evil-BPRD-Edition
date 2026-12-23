@@ -1,0 +1,84 @@
+# Hellboy disc 4B4E07D3, XAUD 5632. See evidence/audio-wrappers.txt.
+[symbols]
+# 8250FB50 calls the zero-flags thunk at 82803498.
+XAudioInitialize = 0x82802E60
+XAudioShutDown = 0x82802F38
+XAudioGetMasteringVoice = 0x82802FB8
+XAudioRegisterRenderCallback = 0x82803090
+XAudioUnregisterRenderCallback = 0x82803110
+XAudioRegisterEffects = 0x82803190
+XAudioUnregisterEffects = 0x82803218
+XAudioStartDeferredVoices = 0x82803360
+# 828034D0 calls the source constructor at 82810318, 82803530 calls the submix.
+XAudioCreateSourceVoice = 0x828034A0
+XAudioCreateSubmixVoice = 0x82803500
+XAudioCreateSubmixVoiceInner = 0x82810BA0
+XAudioVoice_AddRef = 0x828021A8
+XAudioVoice_Release = 0x82802210
+XAudioVoice_SetEffectState = 0x828022D8
+XAudioVoice_GetEffectParam = 0x82802338
+XAudioVoice_SetEffectParam = 0x828023A8
+XAudioVoice_SetVoiceOutput = 0x82802418
+XAudioVoice_SetVoiceOutputVolume = 0x82802470
+XAudioVoice_GetVoiceState = 0x82802520
+XAudioVoice_Stop = 0x82802828
+XAudioVoice_GetVolume = 0x82802AF8
+XAudioVoice_SetVolume = 0x82802B38
+XAudioVoice_SetVoiceFormat = 0x82802DA8
+XAudioSourceVoice_SubmitPacket = 0x82802670
+XAudioSourceVoice_FlushPackets = 0x828026D0
+XAudioSourceVoice_Start = 0x828027E0
+XAudioSourceVoice_StartInner = 0x82810418
+XAudioSourceVoice_Discontinuity = 0x82802880
+XAudioSourceVoice_GetPacketPosition = 0x828028E8
+XAudioSourceVoice_SetPacketPosition = 0x82802940
+XAudioSourceVoice_SetPacketLoopCount = 0x828029F0
+XAudioSourceVoice_GetStreamPosition = 0x82802AA0
+XAudioSourceVoice_SetPitch = 0x82802C08
+XAudioSourceVoice_SetFrequencyScale = 0x82802CD8
+
+[data]
+# The XHV initialization hook at 823F3400 merges this table via 823F31D0.
+XAudioExtensionEffects = 0x82D6D7F4
+
+[layout]
+# Wrapper dispatch through the voice and PCM source vtables at 82098D28 and 82098C50.
+XAudioVoiceSlot_AddRef = 4
+XAudioVoiceSlot_Release = 8
+XAudioVoiceSlot_SetEffectState = 0x18
+XAudioVoiceSlot_GetEffectParam = 0x1C
+XAudioVoiceSlot_SetEffectParam = 0x20
+XAudioVoiceSlot_SetVoiceOutput = 0x24
+XAudioVoiceSlot_SetVoiceOutputVolume = 0x28
+XAudioVoiceSlot_GetVoiceState = 0x30
+XAudioVoiceSlot_Stop = 0x3C
+XAudioVoiceSlot_GetFormat = 0x40
+XAudioVoiceSlot_SetVoiceFormat = 0x58
+XAudioVoiceSlot_SetVolume = 0x5C
+XAudio_VoiceSourcePart = 0x4C
+XAudioSourceSlot_SubmitPacket = 0x1C
+XAudioSourceSlot_SubmitBuffer = 0x24
+XAudioSourceSlot_Discontinuity = 0x38
+XAudioSourceSlot_GetPacketPosition = 0x3C
+XAudioSourceSlot_SetPacketPosition = 0x40
+XAudioSourceSlot_SetPacketLoopCount = 0x48
+XAudioSourceSlot_GetStreamPosition = 0x50
+XAudioSourceSlot_SetPitch = 0x60
+XAudioSourceSlot_SetFrequencyScale = 0x68
+# Source creation at 8280F4A8, 8280FA4C and 8280FA90.
+XAudio_SourceOutput = 0x48
+XAudio_SourceDoneContext = 0x58
+XAudio_SourceDoneCallback = 0x50
+# Strides at 82098CC8, mixer table at 82098E48 and XMA stream count at 8280EF6C.
+XAudio_SourceFloat = 0
+XAudio_SourcePcm8 = 2
+XAudio_SourceXma = 4
+# SubmitPacket at 828088D8 and PCM byte-offset dereference at 82809654.
+XAudio_PacketContext = 0x54
+XAudio_PacketPositionPointer = 1
+# 828105A8, 8280CCB4, 8281197C, 8282FB60 and 82800DA0.
+XAudio_SubmixFixedRate = 48000
+XAudio_InitializeEffects = 4
+XAudio_ReverbNative = 1
+XAudio_DefaultMap = 1
+XAudio_OutputRamp = 1

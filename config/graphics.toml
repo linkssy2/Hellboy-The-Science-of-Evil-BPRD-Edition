@@ -1,0 +1,78 @@
+# Hellboy disc, XDK 5632. UP wrappers call BeginVertices and BeginIndexedVertices.
+[symbols]
+D3DDevice_DrawVertices = 0x82563480
+D3DDevice_DrawIndexedVertices = 0x82563868
+D3DDevice_BeginVertices = 0x82562958
+D3DDevice_BeginIndexedVertices = 0x82562E78
+D3DDevice_ClearF = 0x8256E3D8
+D3DDevice_Resolve = 0x82571188
+D3DDevice_BeginTiling = 0x8256F918
+D3DDevice_EndTiling = 0x8256FEA0
+D3DDevice_SetPredication = 0x8256F7A0
+D3DDevice_SetViewport = 0x8256B8D0
+# Called from 82462B80, 824633A4 and 82463660. The second converter only runs at init.
+D3DDevice_SetGammaRamp = 0x8256B118
+D3DDevice_Swap = 0x8256EE08
+D3D_MakeSpace = 0x82567600
+D3D_WaitForGpu = 0x8256C8E8
+D3D_InterruptHandler = 0x825660E8
+D3D_CreateHardwareThreads = 0x82587588
+D3D_SubmitIndirect = 0x825667A0
+
+[layout]
+# Register shadows and draw constants. Fetch setup 8255B838, VS upload 825634BC.
+Device_ConstantsDirty = 0
+Device_FetchConstants = 0x480
+Device_VsConstants = 0x780
+Device_BoolConstants = 0x2780
+Device_LoopConstants = 0x27A0
+Device_ClipPlanes = 0x2820
+Device_Reg2000 = 0x2880
+Device_Reg2080 = 0x28C0
+Device_Reg2100 = 0x28CC
+Device_Reg2180 = 0x2920
+Device_Reg2200 = 0x2934
+Device_Reg2280 = 0x2964
+Device_Reg2300 = 0x29B8
+Device_Reg2380 = 0x2A50
+# MakeSpace 825676B0..825676E0, ring allocation 82567DE8, worker flag 82587598.
+Device_Writeback = 0x2A90
+Device_Fence = 0x2A9C
+Device_GpuFlags = 0x2ABD
+Device_GpuFlagCpuFences = 2
+Device_KickFences = 1
+Device_RingWrite = 0x30
+Device_RingSegmentEnd = 0x34
+Device_RingLimit = 0x38
+Device_RingBase = 0x3A20
+Device_RingEnd = 0x3A24
+Device_RingSegment = 0x3A28
+Device_RingSegmentStart = 0x3A38
+Device_CreateFlags = 0x56F8
+Device_NoHardwareThreads = 0x100
+Device_GammaRamp = 0x3A84
+# Indexed draw 82563AA8, clear 8256E3F0, shader setters 8255B748..8255BC68.
+Device_IndexBuffer = 0x308C
+Device_RenderTargets = 0x3090
+Device_DepthStencil = 0x30A0
+Device_StreamStrides = 0x30E8
+Device_PixelShader = 0x318C
+Device_VertexShader = 0x3190
+Device_VertexDeclaration = 0x2E24
+Device_VerticesEnd = 0x3474
+# Queue consumer at 8256E6C8. Read and write indices at 4124 and 4128.
+Device_VblankCallback = 0x4088
+Device_VblankCount = 0x408C
+Device_Swaps = 0x40A0
+Device_FlipQueue = 0x40A4
+Device_VblankLock = 0x4130
+# BeginTiling 8256FA40..8256FD84.
+# Use the merged target. Hellboy signals fences inside tiling during page turns.
+Device_TilingFlags = 0x2ABC
+Device_TilingOn = 0x20
+Device_TileCount = 0x31C4
+Device_TileRects = 0x31C8
+Device_TileRectsAligned = 0x32B8
+Device_TileRectsAlignedStride = 8
+Device_TilingTargets = 0x31AC
+Device_TilingExtent = 0x3374

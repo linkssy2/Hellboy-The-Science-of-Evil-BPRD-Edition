@@ -1,0 +1,5 @@
+Place your Hellboy Xbox 360 ISO in this folder, or select an extracted disc in the launcher.
+Open Hellboy Launcher.exe and select Install. Confirm Install once the disc check finishes.
+
+Optional chapters
+Put either original prototype ZIP or raw LIVE package here. Use the DLC tab to install each chapter you want.

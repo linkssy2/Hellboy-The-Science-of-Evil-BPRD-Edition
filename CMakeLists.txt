@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.25)
+project(Hellboy LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+include(sdk/cmake/XexRecomp.cmake)
+file(GLOB XEX_HOST_SOURCES CONFIGURE_DEPENDS src/common/*.cpp)
+add_xex_image(Hellboy default.xex game.toml 64 game)
+enable_language(RC)
+set(hand_cursor "${CMAKE_CURRENT_SOURCE_DIR}/launcher/RightHand.cur")
+set(cursor_rc "${CMAKE_CURRENT_BINARY_DIR}/cursor.rc")
+file(GENERATE OUTPUT "${cursor_rc}" CONTENT "RIGHTHAND CURSOR \"${hand_cursor}\"\n")
+set_source_files_properties("${cursor_rc}" PROPERTIES OBJECT_DEPENDS "${hand_cursor}")
+target_sources(Hellboy PRIVATE "${cursor_rc}")
+include(third_party/rexliveless/CMakeLists.txt)
+rexglue_guide_attach(Hellboy)
+include(tools/coop_tests.cmake)
+target_link_libraries(Hellboy PRIVATE comctl32)
+target_link_options(Hellboy PRIVATE
+    "LINKER:/PDBALTPATH:Hellboy.pdb"
+    "LINKER:/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'")
+# The runtime checks that the game DLL was linked after its host, even on host-only rebuilds.
+set_property(TARGET Hellboy_code APPEND PROPERTY LINK_DEPENDS "$<TARGET_FILE:Hellboy>")

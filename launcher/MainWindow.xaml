@@ -1,0 +1,271 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Hellboy: The Science of Evil — B.P.R.D. Edition" Width="1280" Height="760"
+ WindowStyle="None" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+ Background="#0C0909" Foreground="#FBEACF" FontFamily="Segoe UI" FontSize="18"
+ TextOptions.TextFormattingMode="Ideal" KeyboardNavigation.TabNavigation="Cycle">
+ <Window.Resources>
+  <SolidColorBrush x:Key="Paper" Color="#FFE7BF"/>
+  <SolidColorBrush x:Key="Gold" Color="#EDB981"/>
+  <SolidColorBrush x:Key="Muted" Color="#D2B9A7"/>
+  <SolidColorBrush x:Key="Ink" Color="#100C0C"/>
+  <SolidColorBrush x:Key="Raised" Color="#2C1B19"/>
+  <SolidColorBrush x:Key="Rule" Color="#83503E"/>
+  <SolidColorBrush x:Key="Red" Color="#AA2317"/>
+  <LinearGradientBrush x:Key="Selected" StartPoint="0,0" EndPoint="0,1">
+   <GradientStop Color="#D6391E" Offset="0"/><GradientStop Color="#9D140D" Offset=".7"/><GradientStop Color="#73130E" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Rest" StartPoint="0,0" EndPoint="0,1">
+   <GradientStop Color="#FC271412" Offset="0"/><GradientStop Color="#FC0D0909" Offset="1"/>
+  </LinearGradientBrush>
+  <Style TargetType="Button" x:Key="Small">
+   <Setter Property="Height" Value="46"/><Setter Property="Padding" Value="16,0"/>
+   <Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Foreground" Value="{DynamicResource Paper}"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Background" Value="{DynamicResource Raised}"/><Setter Property="BorderBrush" Value="{DynamicResource Rule}"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Border x:Name="Face" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <MultiDataTrigger>
+       <MultiDataTrigger.Conditions>
+        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+        <Condition Binding="{Binding ForceCursor, RelativeSource={RelativeSource AncestorType=Window}}" Value="False"/>
+       </MultiDataTrigger.Conditions>
+       <Setter TargetName="Face" Property="Background" Value="{DynamicResource Red}"/>
+      </MultiDataTrigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Paper}"/><Setter TargetName="Face" Property="Background" Value="{DynamicResource Red}"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".7"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".48"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style TargetType="Button" BasedOn="{StaticResource Small}"/>
+  <Style TargetType="Button" x:Key="Link" BasedOn="{StaticResource Small}">
+   <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Padding" Value="13,0"/><Setter Property="Height" Value="42"/>
+  </Style>
+  <Style TargetType="Button" BasedOn="{StaticResource Link}" x:Key="Tab">
+   <Setter Property="Height" Value="50"/><Setter Property="Padding" Value="16,0"/>
+   <Setter Property="FontFamily" Value="Georgia"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="23"/>
+   <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+   <Style.Triggers>
+    <Trigger Property="IsDefault" Value="True">
+     <Setter Property="Foreground" Value="{DynamicResource Paper}"/>
+     <Setter Property="BorderBrush" Value="{DynamicResource Rule}"/>
+     <Setter Property="Background" Value="{DynamicResource Raised}"/>
+    </Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style TargetType="Button" x:Key="Choice">
+   <Setter Property="Width" Value="438"/><Setter Property="Height" Value="66"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Foreground" Value="{DynamicResource Paper}"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Grid Background="Transparent">
+      <Grid x:Name="Face" Margin="22,4">
+       <Path x:Name="Shape" Stretch="Fill" Data="M0,32 L15,16 15,7 25,7 32,0 H376 L383,7 393,7 393,16 408,32 393,48 393,57 383,57 376,64 H32 L25,57 15,57 15,48 Z"
+        Fill="{DynamicResource Rest}" Stroke="{DynamicResource Rule}" StrokeThickness="1.4"/>
+       <Path x:Name="Rim" Margin="6,5" Stretch="Fill" Data="M0,27 L23,0 H374 L397,27 374,54 H23 Z"
+        Stroke="{DynamicResource Gold}" StrokeThickness=".8" Opacity=".35"/>
+       <Path Data="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}" Stroke="{TemplateBinding Foreground}" StrokeThickness="2.2"
+        StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform"
+        Height="25" Width="29" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="49,0,0,0"/>
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="14,0,0,0" TextElement.FontFamily="Georgia" TextElement.FontWeight="Bold" TextElement.FontSize="24"/>
+       <Path x:Name="Mark" Data="M0,6 L6,0 12,6 6,12 Z" Fill="{DynamicResource Gold}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,56,0"/>
+      </Grid>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsDefault" Value="True">
+       <Setter TargetName="Face" Property="Margin" Value="0,3"/>
+       <Setter TargetName="Shape" Property="Fill" Value="{DynamicResource Selected}"/>
+       <Setter TargetName="Rim" Property="Opacity" Value=".83"/>
+       <Setter TargetName="Shape" Property="Stroke" Value="{DynamicResource Paper}"/>
+       <Setter Property="Foreground" Value="#FFF4D8"/>
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".76"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".65"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="Height" Value="87"/><Setter Property="Margin" Value="0,0,0,12"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="{DynamicResource Paper}"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="CheckBox">
+     <Border x:Name="Face" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Raised}" BorderThickness="1" Padding="22,0">
+      <Grid>
+       <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="{TemplateBinding Content}" FontWeight="SemiBold" FontSize="21"/>
+        <TextBlock Text="{TemplateBinding Tag}" FontSize="17" Foreground="{DynamicResource Muted}" Margin="0,3,0,0"/>
+       </StackPanel>
+       <Border x:Name="Switch" HorizontalAlignment="Right" Width="62" Height="30" Background="{DynamicResource Ink}" BorderThickness="1" BorderBrush="{DynamicResource Gold}" CornerRadius="15">
+        <Ellipse x:Name="Knob" Width="20" Height="20" HorizontalAlignment="Left" Margin="4,0" Fill="{DynamicResource Paper}"/>
+       </Border>
+      </Grid>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Switch" Property="Background" Value="{DynamicResource Red}"/><Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/></Trigger>
+      <MultiDataTrigger>
+       <MultiDataTrigger.Conditions>
+        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+        <Condition Binding="{Binding ForceCursor, RelativeSource={RelativeSource AncestorType=Window}}" Value="False"/>
+       </MultiDataTrigger.Conditions>
+       <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Gold}"/>
+      </MultiDataTrigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Paper}"/><Setter TargetName="Face" Property="BorderThickness" Value="2"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Source" TargetType="TextBlock">
+   <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+   <Setter Property="Background" Value="{DynamicResource Raised}"/><Setter Property="Padding" Value="14,10"/>
+  </Style>
+  <Style x:Key="Caption" TargetType="TextBlock">
+   <Setter Property="Margin" Value="0,13,0,5"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Gold}"/><Setter Property="FontSize" Value="16"/>
+  </Style>
+ </Window.Resources>
+ <Viewbox>
+  <Grid Width="1280" Height="760" Background="{DynamicResource Ink}" TextElement.Foreground="{DynamicResource Paper}">
+   <Grid.RowDefinitions><RowDefinition Height="44"/><RowDefinition/><RowDefinition Height="65"/></Grid.RowDefinitions>
+   <Grid x:Name="DragArea" Background="Transparent">
+    <StackPanel Orientation="Horizontal" Margin="20,0" VerticalAlignment="Center">
+     <Image x:Name="Badge" Width="28" Height="28" Margin="0,0,13,0"/>
+     <TextBlock Text="Hellboy: The Science of Evil" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
+     <TextBlock Text="   /   " Foreground="{DynamicResource Rule}" VerticalAlignment="Center"/>
+     <TextBlock Text="PC Launcher" Foreground="{DynamicResource Muted}" FontSize="16" VerticalAlignment="Center"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+     <Button x:Name="Min" Style="{StaticResource Link}" Width="54" ToolTip="Minimize" AutomationProperties.Name="Minimize" IsTabStop="False"><Path Stroke="{DynamicResource Paper}" StrokeThickness="1.5" Data="M0,0 H15"/></Button>
+     <Button x:Name="Quit" Style="{StaticResource Link}" Width="54" ToolTip="Close" AutomationProperties.Name="Close" IsTabStop="False"><Path Stroke="{DynamicResource Paper}" StrokeThickness="1.5" Data="M0,0 L14,14 M14,0 L0,14"/></Button>
+    </StackPanel>
+   </Grid>
+   <Grid Grid.Row="1" ClipToBounds="True">
+    <Image x:Name="Cathedral" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <Canvas x:Name="Ash" IsHitTestVisible="False"/>
+    <Canvas x:Name="Home">
+     <Image x:Name="Wordmark" Width="652" Height="208" Canvas.Top="34" Canvas.Left="314" AutomationProperties.Name="Hellboy"/>
+     <TextBlock Canvas.Top="245" Width="1280" TextAlignment="Center" FontFamily="Georgia" FontSize="27" FontWeight="Bold" Foreground="#FFE6BB" Text="T H E   S C I E N C E   O F   E V I L">
+      <TextBlock.Effect><DropShadowEffect ShadowDepth="3" BlurRadius="5" Color="Black"/></TextBlock.Effect>
+     </TextBlock>
+     <StackPanel Canvas.Top="291" Width="1280" Orientation="Horizontal" HorizontalAlignment="Center">
+      <Grid Width="1280" Height="31">
+       <Path Fill="{DynamicResource Gold}" Data="M385,16 L506,15 511,11 516,16 511,21 506,17 Z M895,16 L774,15 769,11 764,16 769,21 774,17 Z"/>
+       <TextBlock FontFamily="Bahnschrift" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Text="B . P . R . D .   E D I T I O N" Foreground="{DynamicResource Gold}"/>
+      </Grid>
+     </StackPanel>
+     <StackPanel Canvas.Top="338" Canvas.Left="421">
+      <Button x:Name="Play" Style="{StaticResource Choice}" Content="PLAY" Tag="M2,1 L21,13 2,25 Z"/>
+      <Button x:Name="Files" Style="{StaticResource Choice}" Content="GAME FILES" Tag="M1,23 V3 H11 L15,7 H26 V11 M1,23 H25 L30,11 H6 Z"/>
+      <Button x:Name="Dlc" Style="{StaticResource Choice}" Content="DLC" Tag="M2,8 L15,1 28,8 15,15 Z M2,8 V22 L15,29 28,22 V8 M15,15 V29 M8,5 L21,12 V17"/>
+      <Button x:Name="Settings" Style="{StaticResource Choice}" Content="SETTINGS" Tag="M0,4 H6 M14,4 H28 M0,14 H16 M24,14 H28 M0,24 H6 M14,24 H28 M6,1 H14 V7 H6 Z M16,11 H24 V17 H16 Z M6,21 H14 V27 H6 Z"/>
+     </StackPanel>
+     <Path Canvas.Left="545" Canvas.Top="618" Fill="{DynamicResource Rule}" Data="M0,9 L80,8 87,5 84,9 87,13 80,10 Z M190,9 L110,8 103,5 106,9 103,13 110,10 Z M95,0 L100,9 95,18 90,9 Z"/>
+    </Canvas>
+    <Grid x:Name="Detail" Visibility="Collapsed" Background="#84050000">
+     <Border x:Name="Panel" Width="978" Height="594" Background="{DynamicResource Ink}" BorderBrush="{DynamicResource Rule}" BorderThickness="1.5" Padding="37,18,37,20">
+      <Grid>
+       <Grid.RowDefinitions><RowDefinition Height="68"/><RowDefinition/></Grid.RowDefinitions>
+       <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Rule}">
+        <Grid Margin="0,0,0,12">
+         <TextBlock x:Name="Heading" Text="LAUNCHER SETTINGS" VerticalAlignment="Center" FontFamily="Georgia" FontSize="28" FontWeight="Bold"/>
+         <StackPanel x:Name="Tabs" Orientation="Horizontal">
+          <Button Style="{StaticResource Tab}" x:Name="DiscTab" Content="GAME FILES"/>
+          <Button Style="{StaticResource Tab}" x:Name="DlcTab" Content="DLC" Margin="12,0,0,0"/>
+         </StackPanel>
+         <Button Style="{StaticResource Link}" x:Name="Back" HorizontalAlignment="Right" Content="←   Back"/>
+        </Grid>
+       </Border>
+       <Grid x:Name="GameFiles" Grid.Row="1" Margin="0,15,0,0">
+        <StackPanel>
+         <TextBlock x:Name="InstallStatus" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+         <TextBlock x:Name="Hint" Foreground="{DynamicResource Muted}" Margin="0,3,0,2" FontSize="17" TextTrimming="CharacterEllipsis"/>
+         <StackPanel x:Name="BaseSource">
+         <TextBlock Style="{StaticResource Caption}" Text="GAME DISC"/>
+         <DockPanel>
+          <Button x:Name="Folder" Content="Choose folder" DockPanel.Dock="Right" Margin="9,0,0,0"/>
+          <Button x:Name="Iso" Content="Choose ISO" DockPanel.Dock="Right" Margin="9,0,0,0"/>
+          <TextBlock x:Name="Disc" Style="{StaticResource Source}"/>
+         </DockPanel>
+         </StackPanel>
+         <StackPanel x:Name="DlcSources" Margin="0,6,0,0">
+          <TextBlock Style="{StaticResource Caption}" Text="DISPOSABLE ARMY"/>
+          <DockPanel>
+           <Button x:Name="ArmyAction" Content="Install" Background="{DynamicResource Red}" DockPanel.Dock="Right" MinWidth="109" Margin="9,0,0,0"/>
+           <Button x:Name="ArmyPick" Content="Choose file" DockPanel.Dock="Right" Margin="9,0,0,0" AutomationProperties.Name="Choose Disposable Army"/>
+           <TextBlock x:Name="Army" Style="{StaticResource Source}"/>
+          </DockPanel>
+          <TextBlock Style="{StaticResource Caption}" Text="OUT OF GAS"/>
+          <DockPanel>
+           <Button x:Name="GasAction" Content="Install" Background="{DynamicResource Red}" DockPanel.Dock="Right" MinWidth="109" Margin="9,0,0,0"/>
+           <Button x:Name="GasPick" Content="Choose file" DockPanel.Dock="Right" Margin="9,0,0,0" AutomationProperties.Name="Choose Out of Gas"/>
+           <TextBlock x:Name="Gas" Style="{StaticResource Source}"/>
+          </DockPanel>
+         </StackPanel>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Bottom">
+         <TextBlock x:Name="ProgressText" FontSize="17" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="46"/>
+         <ProgressBar x:Name="Progress" Height="6" Margin="0,10,0,18" Background="{DynamicResource Raised}" BorderThickness="0" Foreground="{DynamicResource Gold}"/>
+         <Grid Height="46">
+          <StackPanel Orientation="Horizontal">
+           <Button x:Name="Reset" Style="{StaticResource Link}" Content="Reset sources"/>
+           <Button x:Name="Scan" Content="Refresh" Margin="8,0,0,0"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+           <Button x:Name="Assets" Content="Open assets folder" ToolTip="Copy ZIP or raw LIVE files here. Each pack is optional."/>
+           <Button x:Name="Verify" Content="Verify files"/>
+           <Button x:Name="Shaders" Content="Build shaders" Margin="9,0,0,0"/>
+           <Button x:Name="Repair" Content="Repair" Margin="9,0,0,0" ToolTip="Back up and replace mismatched game files from verified sources."/>
+           <Button x:Name="Prepare" Background="{DynamicResource Red}" BorderBrush="{DynamicResource Gold}" Content="Install" Margin="9,0,0,0"/>
+           <Button x:Name="Cancel" Content="Cancel" Visibility="Collapsed" Margin="9,0,0,0"/>
+          </StackPanel>
+         </Grid>
+        </StackPanel>
+       </Grid>
+       <StackPanel x:Name="Preferences" Grid.Row="1" Margin="0,20,0,0">
+        <CheckBox x:Name="Reduce" Content="Reduce motion" Tag="Use a still background and turn off launcher animations."/>
+        <CheckBox x:Name="Minimize" Content="Minimize on play" Tag="Bring the launcher back when you exit Hellboy."/>
+        <CheckBox x:Name="Skip" Content="Skip intro" Tag="Skip the opening logos and Press Start. Story scenes and save prompts still play."/>
+        <CheckBox x:Name="Diagnostics" Content="Diagnostics for the next game" Tag="Write a detailed game log for one session. This turns off when the game starts."/>
+        <DockPanel>
+         <Button x:Name="CheckUpdate" DockPanel.Dock="Right" Visibility="Collapsed" Content="Check for updates"/>
+         <TextBlock Text="Change controls, video and audio in the game’s Options menu." FontSize="17" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+        </DockPanel>
+       </StackPanel>
+      </Grid>
+     </Border>
+    </Grid>
+   </Grid>
+   <Border Grid.Row="2" BorderBrush="{DynamicResource Rule}" BorderThickness="0,1,0,0">
+    <DockPanel Margin="32,0,16,0">
+     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+      <Button x:Name="ViewLog" Style="{StaticResource Link}" Content="View log" Visibility="Collapsed"/>
+      <Button x:Name="Saves" Style="{StaticResource Link}">
+       <StackPanel Orientation="Horizontal"><Path Stroke="{DynamicResource Gold}" StrokeThickness="1.7" StrokeLineJoin="Round" Data="M1,1 H16 L21,6 V21 H1 Z M6,1 V8 H15 V1 M6,21 V13 H16 V21" VerticalAlignment="Center"/><TextBlock Text="Saves" Margin="10,0,0,0"/></StackPanel>
+      </Button>
+      <Button x:Name="Logs" Style="{StaticResource Link}">
+       <StackPanel Orientation="Horizontal"><Path Stroke="{DynamicResource Gold}" StrokeThickness="1.7" StrokeLineJoin="Round" Data="M1,1 H13 L18,6 V22 H1 Z M5,8 H11 M5,12 H14 M5,16 H14" VerticalAlignment="Center"/><TextBlock Text="Logs" Margin="10,0,0,0"/></StackPanel>
+      </Button>
+      <Button x:Name="Open" Style="{StaticResource Link}">
+       <StackPanel Orientation="Horizontal"><Path Stroke="{DynamicResource Gold}" StrokeThickness="1.7" StrokeLineJoin="Round" Data="M1,18 V1 H9 L12,4 H21 V8 M1,18 H21 L25,8 H5 Z" VerticalAlignment="Center"/><TextBlock Text="Open folder" Margin="10,0,0,0"/></StackPanel>
+      </Button>
+     </StackPanel>
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Ellipse x:Name="Light" Width="11" Height="11" Fill="{DynamicResource Gold}" Margin="0,0,13,0"/>
+      <TextBlock x:Name="State" FontWeight="SemiBold"/>
+      <Border Background="{DynamicResource Rule}" Width="1" Margin="21,0"/>
+      <TextBlock x:Name="StateInfo" FontSize="17" Foreground="{DynamicResource Muted}" MaxWidth="510" TextTrimming="CharacterEllipsis"/>
+     </StackPanel>
+    </DockPanel>
+   </Border>
+  </Grid>
+ </Viewbox>
+</Window>

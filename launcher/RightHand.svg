@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128">
+  <title>Right Hand of Doom</title>
+  <defs>
+    <path id="hand" d="M25-10L29-14 39-13 45-8 46 10 44 13 47 17 47 44 54 35 64 36 70 42 70 52 75 46 79 46 87 52 88 64 92 59 96 59 103 67 101 83 92 97 94 103 90 109 91 128 86 132 32 132 25 126 26 111 22 104 11 94 2 76-3 62-1 55 7 51 14 53 24 66 25 45 23 35 24 16 26 13 23 9Z"/>
+  </defs>
+  <g transform="matrix(.757 -.491 .491 .757 -6.5 34)" stroke-linejoin="round" stroke-linecap="round">
+    <use xlink:href="#hand" fill="#180f13" stroke="#ffedba" stroke-width="8.2"/>
+    <use xlink:href="#hand" fill="#1b0c11" stroke="#1b0c11" stroke-width="3.8"/>
+    <!-- Stone index. The top left bevel is the click target. -->
+    <path fill="#ee3720" d="M27-9L30-12 38-11 43-7 44 8 39 11 28 10 25 7Z"/>
+    <path fill="#ff9c46" d="M27-9L30-12 38-11 42-7 31-5 27 6 25 5Z"/>
+    <path fill="#fff4c2" d="M27-9L30-12 38-11 33-9 26-4Z"/>
+    <path fill="#871325" d="M42-7L44 8 39 11 34 10 40 6Z"/>
+    <path fill="#f03922" d="M27 16L40 14 45 18 45 37 41 42 29 41 25 35Z"/>
+    <path fill="#ff9643" d="M27 16L40 14 33 19 29 30 27 35 25 32Z"/>
+    <path fill="#841021" d="M40 15L45 18 45 37 41 42 32 41 39 37Z"/>
+    <!-- Folded, individually chamfered knuckles. -->
+    <path fill="#f84023" d="M50 42L55 37 63 38 68 43 67 56 61 60 51 56Z"/>
+    <path fill="#eb301f" d="M71 52L75 48 79 48 85 53 86 64 80 69 71 66Z"/>
+    <path fill="#ca201e" d="M89 61L95 62 101 68 99 79 92 83 88 76Z"/>
+    <path fill="#ff9750" d="M50 42L55 37 63 38 54 44 51 51ZM71 52L75 48 79 48 83 52 76 53 72 61ZM89 61L95 62 99 67 93 66 90 71Z"/>
+    <path fill="#861225" d="M67 44L67 56 61 60 51 56 61 54ZM85 54L86 64 80 69 71 66 80 63ZM99 69L99 79 92 83 88 76 95 77Z"/>
+    <!-- Dorsum and the hooked thumb. -->
+    <path fill="#c61c20" d="M29 46L42 45 47 49 48 59 59 65 67 62 69 69 81 74 84 72 86 83 93 87 86 97 67 103 34 98 26 85Z"/>
+    <path fill="#f33920" d="M29 46L42 45 47 49 47 58 36 69 41 65 55 60 64 68 54 79 39 85 29 77Z"/>
+    <path fill="#ff9a48" d="M29 46L43 45 34 50 30 64 28 66Z"/>
+    <path fill="#86101c" d="M73 74L81 74 84 72 86 83 93 87 86 97 60 101 67 95 77 85Z"/>
+    <path fill="#230c14" d="M45 52L48 56 55 63 48 61 40 73 44 60ZM64 64L69 62 69 69 63 80 65 70 59 70ZM83 71L86 78 77 88 80 79 76 76Z"/>
+    <path fill="#f63a21" d="M0 57L7 53 13 55 22 68 17 75 7 75 0 64Z"/>
+    <path fill="#ffa54b" d="M0 57L7 53 13 55 17 61 9 58 6 66 9 74 0 64Z"/>
+    <path fill="#be1521" d="M8 80L18 80 26 73 37 86 44 94 34 99 23 97 14 90Z"/>
+    <path fill="#ff532a" d="M8 80L18 80 25 74 26 81 20 84 26 95 15 89Z"/>
+    <path fill="#660d1d" d="M25 75L37 83 40 87 35 85 45 96 35 93 28 87Z"/>
+    <!-- Recessed wrist joint and the carved spiral. -->
+    <path fill="#7c101f" d="M26 102L52 105 84 102 91 99 88 106 63 110 37 109 28 106Z"/>
+    <path fill="#fc4927" d="M26 102L52 105 42 107 28 106Z"/>
+    <path fill="#ce1d1c" d="M29 111L54 114 77 112 87 109 89 126 84 130 33 130 27 125Z"/>
+    <path fill="#ff592a" d="M29 111L43 114 37 116 35 129 28 125Z"/>
+    <path fill="#790e1c" d="M75 112L87 109 89 126 84 130 73 130 80 124 79 117Z"/>
+    <path fill="#260c12" d="M43 110L44 97 54 90 69 91 77 102 76 120 69 129 46 129Z"/>
+    <path fill="#ae171b" d="M46 102L54 93 66 94 74 103 73 117 66 126 49 123 45 115Z"/>
+    <path d="M47 126L42 111 46 100 55 94 66 96 73 105 71 116 63 121 54 118 51 109 56 103 62 104 64 110 60 112" stroke="#260c12" stroke-width="10" fill="none"/>
+    <path d="M47 126L42 111 46 100 55 94 66 96 73 105 71 116 63 121 54 118 51 109 56 103 62 104 64 110 60 112" stroke="#ff5a27" stroke-width="4.7" fill="none"/>
+    <path d="M46 100L55 94 65 96M53 106L56 103 62 104" stroke="#ffb152" stroke-width="2.4" fill="none"/>
+  </g>
+</svg>

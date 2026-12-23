@@ -1,0 +1,41 @@
+# Hellboy disc XDK 5632. Addresses refer to the loaded default.xex.
+[layout]
+# 8256BA40 binds the texture fetch. 8255BD3C and 8255BD78 build the declaration.
+Texture_FetchConstant = 0x1C
+VertexDeclaration_Count = 0x18
+VertexDeclaration_Elements = 0x34
+
+# 82563B1C..82563B80 tests bit 31 for 32-bit indices and rotates bits 29..30.
+IndexBuffer_Format = 0
+IndexBuffer_Address = 0x18
+IndexBuffer_Endian = 29
+
+# 8257D28C..8257D2B4 reads the device and type. 8257D56C..8257D584 writes up to four words.
+Query_Device = 0
+Query_Type = 4
+Query_ResultWords = 4
+
+# Embedded headers at 8203BE28..8203E910. 82578B64..82578C24 reads the PS info and code.
+Shader_Magic = 0x102A11
+Shader_Info = 0x18
+ShaderInfo_Code = 0
+ShaderInfo_CodeSize = 4
+ShaderInfo_ProgramControl = 8
+ShaderInfo_ContextMisc = 0xC
+ShaderInfo_Interpolators = 0x14
+
+# 825785C0..82578614 counts outputs from (interpolators >> 5) & 31.
+VertexInfo_Skip = 0x18
+VertexInfo_ElementCount = 0x1C
+VertexInfo_Elements = 0x24
+PixelInfo_Inputs = 0x20
+
+# 8255E7D8 calls 8255B950 for VS. 8255E648 creates PS. Setters read literals at 8255BAF8 and 8255B7EC.
+VertexShader_Code = 0x20
+VertexShader_Container = 0x368
+VertexShader_LiteralBase = 0x20
+VertexShader_Literals = 0x368
+PixelShader_Code = 0x18
+PixelShader_Container = 0x28
+PixelShader_LiteralBase = 0x18
+PixelShader_Literals = 0x28

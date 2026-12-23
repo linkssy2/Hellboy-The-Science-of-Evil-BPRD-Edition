@@ -1,0 +1,71 @@
+# build
+/out/
+/build/
+*.zip
+*.pdb
+*.exe
+*.obj
+*.o
+
+# recompiled code, derived from the game
+/generated/
+
+# user's own game files
+/assets/
+
+# runtime files
+settings.toml
+/logs/
+/hdd/
+/CrashDumps/
+
+# editors
+.vs/
+.vscode/
+.idea/
+
+# Local temporary folder
+.local
+
+*.iso
+/evidence/
+/.deps/
+__pycache__/
+
+*.xex
+*.dll
+*.sav
+*.log
+*.rkv
+*.bik
+*.pyc
+/sdk/runtime/xex/xex.cpp
+/third_party/rexliveless/assets/gamerpics/0.png
+/third_party/rexliveless/assets/gamerpics/1.png
+/third_party/rexliveless/assets/gamerpics/2.png
+/third_party/rexliveless/assets/gamerpics/3.png
+/third_party/rexliveless/assets/gamerpics/4.png
+/third_party/rexliveless/assets/gamerpics/5.png
+/third_party/rexliveless/assets/gamerpics/6.png
+/third_party/rexliveless/assets/gamerpics/7.png
+/third_party/rexliveless/assets/gamerpics/8.png
+/third_party/rexliveless/assets/icons/account_n.png
+/third_party/rexliveless/assets/icons/android.png
+/third_party/rexliveless/assets/icons/apple.png
+/third_party/rexliveless/assets/icons/apps_n.png
+/third_party/rexliveless/assets/icons/friends_n.png
+/third_party/rexliveless/assets/icons/key_cursor_lb_n.png
+/third_party/rexliveless/assets/icons/key_cursor_rb_n.png
+/third_party/rexliveless/assets/icons/key_ls_n.png
+/third_party/rexliveless/assets/icons/key_lt_n.png
+/third_party/rexliveless/assets/icons/key_rb_n.png
+/third_party/rexliveless/assets/icons/key_start_n.png
+/third_party/rexliveless/assets/icons/linux.png
+/third_party/rexliveless/assets/icons/music_n.png
+/third_party/rexliveless/assets/icons/pin_n.png
+/third_party/rexliveless/assets/icons/playstation.png
+/third_party/rexliveless/assets/icons/preferences_n.png
+/third_party/rexliveless/assets/icons/privacy_n.png
+/third_party/rexliveless/assets/icons/switch.png
+/third_party/rexliveless/assets/icons/system_n.png
+/third_party/rexliveless/assets/icons/turnoff_n.png
