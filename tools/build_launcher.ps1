@@ -67,3 +67,12 @@ if ($Testing) {
 & $compiler @options "/out:$output" @files
 if ($LASTEXITCODE) { throw "Launcher compilation failed with exit code $LASTEXITCODE." }
 $output
+if ($Portable -and !$Testing) {
+    $play = Join-Path $stage 'Play Hellboy.exe'
+    $playOptions = @('/nologo','/target:winexe','/platform:x64','/optimize+','/warnaserror+','/define:LAUNCHER_PORTABLE',
+        '/codepage:65001','/reference:System.Windows.Forms.dll','/reference:System.Web.Extensions.dll',
+        "/win32manifest:$source\app.manifest","/win32icon:$icon","/resource:$source\files.sha256,HellboyLauncher.Hashes")
+    & $compiler @playOptions "/out:$play" "$source\Play.cs" "$source\Runtime.cs"
+    if ($LASTEXITCODE) { throw "Direct-play compilation failed with exit code $LASTEXITCODE." }
+    $play
+}

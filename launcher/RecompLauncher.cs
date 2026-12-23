@@ -26,9 +26,7 @@ namespace HellboyLauncher
                 Environment.SetEnvironmentVariable("RECOMPLAUNCHER", "1");
                 if (args.Length == 1 && args[0] == "launch")
                 {
-                    var prefs = Path.Combine(Runtime.CacheDir, "preferences.ini");
-                    bool skip = File.Exists(prefs) && File.ReadLines(prefs).Contains("skip_intro=1");
-                    using (var game = Runtime.Launch(skip))
+                    using (var game = Runtime.Launch(Runtime.SkipIntro()))
                     {
                         game.WaitForExit();
                         return game.ExitCode;

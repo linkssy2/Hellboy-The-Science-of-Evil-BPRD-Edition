@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -216,10 +217,17 @@ namespace HellboyLauncher
             return start;
         }
 
-        internal static Process Launch(bool skipIntro = false, bool diagnostics = false)
+        internal static bool SkipIntro()
+        {
+            string prefs = Path.Combine(CacheDir, "preferences.ini");
+            return File.Exists(prefs) && File.ReadLines(prefs).Contains("skip_intro=1");
+        }
+
+        internal static Process Launch(bool skipIntro = false, bool diagnostics = false, bool allowSetup = false)
         {
             return WhileClosed(() => {
                 string problem = Readiness();
+                if (problem != null && allowSetup) return null;
                 if (problem != null) throw new InvalidOperationException(problem);
                 return Process.Start(GameStart(skipIntro, diagnostics));
             });

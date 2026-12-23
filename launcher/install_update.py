@@ -35,7 +35,7 @@ REQUIRED = {LAUNCHER, HOST, IDENTITY, "recomplauncher.json", "assets/SETUP.txt",
             *(PAYLOAD + name for name in ("files.sha256", "check_updates.py", "install_update.py",
                                            "setup_backend.py", "shader_setup.py"))}
 if WINDOWS:
-    REQUIRED.update({"support/Read me.md", PYTHON + "python.exe", PYTHON + "python312._pth",
+    REQUIRED.update({"Play Hellboy.exe", "support/Read me.md", PYTHON + "python.exe", PYTHON + "python312._pth",
                      PAYLOAD + "portable_build.py", PAYLOAD + "portable.json", PAYLOAD + "windows-defaults.txt"})
 else:
     PROGRAMS = {LAUNCHER, HOST, "linux/recomplauncher.sh", "game/compiler/clang++",

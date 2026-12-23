@@ -36,7 +36,7 @@ The shader preparation work covered the openings of all 30 base missions and 10 
 ## SHA-256 checksums
 
 ```text
-7be75fe8eb4e2ee2ae19ea57d26068747e0448895f1ac70dd69818bd43430818  Hellboy-BPRD-Windows-x64.zip
+496c9b5752cab5e3785a458fa01c4ebf79958f3b09d2d280a6f5955e15db8a38  Hellboy-BPRD-Windows-x64.zip
 fe2644b7b89fb45feb33a608576442097bef351cac6f95fcc5a22f27b3c67c28  Hellboy-BPRD-Linux-x86_64.tar.gz
 ```
 

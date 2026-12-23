@@ -68,7 +68,8 @@ def notices():
 def inputs(python, redist):
     if not release_info(ROOT / "launcher/release.json"):
         raise ValueError("Set the release repository and version before packaging.")
-    yield "Hellboy Launcher.exe", ROOT / "out/launcher/portable/Hellboy Launcher.exe"
+    for name in ("Hellboy Launcher.exe", "Play Hellboy.exe"):
+        yield name, ROOT / "out/launcher/portable" / name
     yield "recomplauncher.json", ROOT / "recomplauncher.json"
     for name in ("setup_backend.py", "shader_setup.py", "portable_build.py", "check_updates.py",
                  "install_update.py", "release.json", "files.sha256"):
@@ -122,7 +123,7 @@ def package(target, python, redist):
                     data = data.replace(b"{install}/out/build/release/", b"{install}/game/")
                     if b"{install}/out/" in data or "{install}/game/Hellboy.exe" not in json.loads(data)["prepare"]["done"]:
                         raise ValueError("Unexpected RecompLauncher layout.")
-                if name == "Hellboy Launcher.exe" and r"support\payload".encode("utf-16-le") not in data:
+                if name in ("Hellboy Launcher.exe", "Play Hellboy.exe") and r"support\payload".encode("utf-16-le") not in data:
                     raise ValueError("Rebuild the portable launcher with tools/build_launcher.ps1 -Portable.")
                 if (not data and not name.endswith(".py")) or (name.endswith((".exe", ".dll", ".pyd")) and not data.startswith(b"MZ")):
                     raise ValueError(f"Invalid package input {source}")

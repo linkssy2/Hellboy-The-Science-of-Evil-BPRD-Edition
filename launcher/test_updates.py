@@ -148,7 +148,7 @@ class ReleaseTests(unittest.TestCase):
     def test_windows_layout(self):
         self.assertEqual(self.identity, self.base / "support/payload/release.json")
         self.assertEqual({p.name for p in self.base.iterdir()},
-                         {"Hellboy Launcher.exe", "assets", "game", "support", "recomplauncher.json"})
+                         {"Hellboy Launcher.exe", "Play Hellboy.exe", "assets", "game", "support", "recomplauncher.json"})
         for name in ("game/Hellboy.exe", "support/SHA256SUMS", "support/payload/python/python.exe",
                      "support/payload/tools/extract_xdvdfs.py", "support/Read me.md"):
             self.assertTrue((self.base / name).is_file(), name)

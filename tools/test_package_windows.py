@@ -21,7 +21,7 @@ def verify(path):
         assert all(name.startswith(prefix) for name in z.namelist())
         files = {name.removeprefix(prefix) for name in z.namelist()}
         assert len({name.casefold() for name in files}) == len(z.namelist())
-        assert {n.split("/")[0] for n in files} == {"Hellboy Launcher.exe", "recomplauncher.json",
+        assert {n.split("/")[0] for n in files} == {"Hellboy Launcher.exe", "Play Hellboy.exe", "recomplauncher.json",
                                                    "assets", "game", "support"}
         assert {n.split("/")[1] for n in files if n.startswith("support/")} == {
             "payload", "licenses", "Read me.md", "SHA256SUMS"}
@@ -33,6 +33,9 @@ def verify(path):
             "portable.json", "setup_backend.py", "shader_setup.py", "portable_build.py", "check_updates.py",
             "install_update.py", "release.json", "files.sha256", "windows-defaults.txt", "tools/extract_xdvdfs.py"}
         assert r"support\payload".encode("utf-16-le") in z.read(prefix + "Hellboy Launcher.exe")
+        direct = z.read(prefix + "Play Hellboy.exe")
+        assert r"support\payload".encode("utf-16-le") in direct and b"PlayShortcut" in direct
+        assert b"HellboyLauncher.Hashes" in direct and b"HellboyLauncher.MainWindow" not in direct
         expected = {*BINARIES, *CRT, "FFmpeg-LICENSE.txt",
                     *("compiler/" + n for n in (*COMPILER, *CRT)),
                     *("compiler/config/" + n for n in ("game.toml", "graphics.toml", "resources.toml",
