@@ -247,19 +247,19 @@ namespace HellboyLauncher
                 }
                 Directory.CreateDirectory(Cache);
                 cancelFile = Path.Combine(Cache,Guid.NewGuid().ToString("N") + ".cancel");
-                string args = action + " --cancel-file " + RecompLauncher.Quote(cancelFile);
+                string args = action + " --cancel-file " + Runtime.Quote(cancelFile);
                 if (detect)
                 {
                     for (int i = dlcTab ? 1 : 0; i < (dlcTab ? 3 : 1); ++i)
                     {
-                        if (sources[i] != null) args += " --" + roles[i] + " " + RecompLauncher.Quote(sources[i]);
+                        if (sources[i] != null) args += " --" + roles[i] + " " + Runtime.Quote(sources[i]);
                         ShowSource(i,sources[i],"Checking…");
                     }
                 }
                 else if (pack != 0)
-                    args += " --" + roles[pack] + " " + RecompLauncher.Quote(action == "verify-dlc" ? "installed" : verified[pack]);
+                    args += " --" + roles[pack] + " " + Runtime.Quote(action == "verify-dlc" ? "installed" : verified[pack]);
                 else if ((action == "prepare" || action == "repair") && verified[0] != null)
-                    args += " --game " + RecompLauncher.Quote(verified[0]);
+                    args += " --game " + Runtime.Quote(verified[0]);
                 if (pack == 0) Array.Clear(verified,0,3);
                 stamp = detect ? SourceStamp() : null;
                 busy = true;

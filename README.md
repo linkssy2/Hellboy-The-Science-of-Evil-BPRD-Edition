@@ -2,23 +2,28 @@
 
 Play **Hellboy: The Science of Evil** natively on Windows or Linux with a mouse and keyboard or a controller. This unofficial PC port uses [TGP482’s Xbox360XEXRecomp](https://github.com/TGP482/Xbox360XEXRecomp). Both launchers support the optional prototype chapters **Disposable Army** and **Out of Gas**.
 
-**[Downloads](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases)** · **[Installation](docs/INSTALL.md)** · **[Controls](CONTROLS.md)** · **[0.1 release notes](docs/RELEASE_NOTES_0.1.md)** · **[Credits](docs/CREDITS.md)**
+**[Download 0.1.1](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/tag/v0.1.1)** · **[Upgrade from 0.1](docs/INSTALL.md#updating-an-existing-installation)** · **[Installation](docs/INSTALL.md)** · **[Controls](CONTROLS.md)** · **[Release notes](docs/RELEASE_NOTES_0.1.1.md)** · **[Credits](docs/CREDITS.md)**
+
+**New in 0.1.1** · Linux now includes **Play Hellboy.sh** for direct play. Windows has a smaller launcher and runs RecompLauncher commands through **Play Hellboy.exe**. Both packages keep setup tools and artwork under `support/`.
 
 [![Hellboy swings the Right Hand of Doom on the forest path in Singing Gates](docs/images/gameplay.png)](docs/images/gameplay.png)
 
 *Singing Gates, Chapter 2, Act 2. Captured at 1280 × 720 on Windows.*
 
 > [!IMPORTANT]
-> **Bring your own Xbox 360 disc image or extracted disc.** Version 0.1 supports the USA/Europe disc with media ID `67B56283`. No title update or DLC is required. The launcher builds the game on your PC. The download contains no playable game data.
+> **Bring your own Xbox 360 disc image or extracted disc.** The supported USA/Europe disc has media ID `67B56283`. No title update or DLC is required. The launcher builds the game on your PC. The download contains no playable game data.
 
 ## Start playing
 
-| Download | Run after extracting |
-| --- | --- |
-| [Windows x64 · ZIP](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/latest/download/Hellboy-BPRD-Windows-x64.zip) | Open `Hellboy-BPRD-Windows-x64` and run **Hellboy Launcher.exe** beside `assets`, `game` and `support`. Choose Direct3D 12, Direct3D 11 or Vulkan in the game. |
-| [Native Linux x86-64 · tar.gz](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/latest/download/Hellboy-BPRD-Linux-x86_64.tar.gz) | Run `./Hellboy.sh`. Uses Vulkan 1.3. See [Linux requirements](docs/INSTALL.md#native-linux-setup). |
+| Download 0.1.1 | Setup, DLC and updates | Direct play after setup |
+| --- | --- | --- |
+| [Windows x64 · ZIP](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/download/v0.1.1/Hellboy-BPRD-Windows-x86_64.zip) | **Hellboy Launcher.exe** | **Play Hellboy.exe** |
+| [Native Linux x86-64 · tar.gz](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/download/v0.1.1/Hellboy-BPRD-Linux-x64.tar.gz) | **Hellboy.sh** | **Play Hellboy.sh** |
 
-[Release notes and SHA-256 checksums](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/tag/v0.1) · [All releases and source archives](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases)
+Windows supports Direct3D 12, Direct3D 11 and Vulkan. Native Linux requires Vulkan 1.3. See [system requirements](docs/INSTALL.md#what-you-need), [SHA-256 checksums](docs/RELEASE_NOTES_0.1.1.md#sha-256-checksums) and [all releases](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases).
+
+> [!IMPORTANT]
+> **Already on 0.1?** Download 0.1.1 manually once. [Choose the upgrade steps for your installation](docs/INSTALL.md#updating-an-existing-installation) before copying any files.
 
 1. Extract the entire archive into a writable folder. Keep the launcher and its subfolders together.
 2. Put your ISO in `assets/`. For an extracted disc, use **Game files** to select the folder containing `default.xex`.
@@ -29,9 +34,15 @@ Play **Hellboy: The Science of Evil** natively on Windows or Linux with a mouse 
 | --- | --- |
 | [![Windows launcher](docs/images/launcher.png)](docs/images/launcher.png) | [![Linux launcher](docs/images/launcher-linux.png)](docs/images/launcher-linux.png) |
 
-## Launcher updates
+## Upgrading from 0.1
 
-**Already have Windows 0.1?** If your installation has an `out/` folder, [move to the new layout once](docs/INSTALL.md#updating-an-existing-installation). Extract to a separate folder and copy your saves after setup. Both packages use the same v0.1 release page.
+Close Hellboy and the launcher. Back up your installation and extract 0.1.1 separately. Keep your backup until you have checked your progress.
+
+| Current installation | How to upgrade |
+| --- | --- |
+| [Windows with `game/`](docs/INSTALL.md#windows-with-a-game-folder) | Copy only **Hellboy Launcher.exe**, **Play Hellboy.exe**, `recomplauncher.json` and `support/` into your current folder. Merge `support/`. Leave `game/` and `assets/` untouched to avoid a rebuild. |
+| [Windows with `out/build/release/`](docs/INSTALL.md#windows-with-an-out-folder) | Prepare your disc in the new folder, then copy your profile and settings into `game/`. |
+| [Linux](docs/INSTALL.md#linux-from-01) | Copy your disc files, DLC, profile and settings into the new folder. Run `./Hellboy.sh --prepare` there. |
 
 For future versions, close the game and choose **Settings → Check for updates**. Confirm the offered update and the launcher downloads the matching package, verifies it, installs it and restarts. RecompLauncher handles updates for installations it manages.
 
@@ -81,7 +92,7 @@ Tests covered two local clients. Public matchmaking, remote invitations and onli
 
 ## Testing and feedback
 
-Shader preparation draws on captures from all 30 campaign mission starts and 10 prototype mission starts. Supported Direct3D 12 devices also prepare known pipelines. New effects and driver changes can still cause brief pauses. See [what we tested](docs/RELEASE_NOTES_0.1.md#what-we-checked).
+Shader preparation draws on captures from all 30 campaign mission starts and 10 prototype mission starts. Supported Direct3D 12 devices also prepare known pipelines. New effects and driver changes can still cause brief pauses. See [what we tested for 0.1.1](docs/RELEASE_NOTES_0.1.1.md#what-we-checked).
 
 [Report an issue](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/issues) with the build version, operating system, GPU, graphics API, frame cap, mission and steps to reproduce. Include a screenshot or short clip if possible. Keep disc files, saves and account data private.
 

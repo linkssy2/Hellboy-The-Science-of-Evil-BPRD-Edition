@@ -19,7 +19,7 @@ PREFS = LOCK.parent / "linux.json"
 SAVE = GAME / "hdd/hdd/Content/E000000000000001/4B4E07D3/00000001"
 
 
-def launch(diagnostics=False):
+def launch(diagnostics=False, *, setup_if_needed=False):
     # The child keeps the setup/update lock even if the launcher is closed.
     local(LOCK.parent).mkdir(parents=True, exist_ok=True)
     with local(LOCK).open("ab") as lock:
@@ -28,6 +28,8 @@ def launch(diagnostics=False):
         except BlockingIOError:
             raise ValueError("Hellboy or setup is already running.") from None
         if not setup.ready():
+            if setup_if_needed:
+                return None
             raise ValueError("Prepare game files first with ./Hellboy.sh --prepare")
         env = os.environ.copy()
         if setup.read_json(PREFS).get("skip_intro") is True:
@@ -174,7 +176,7 @@ def gui():
     window.set_resizable(False)
     window.get_style_context().add_class("hb")
     window.set_icon_from_file(str(GAME / "linux/Hellboy.png"))
-    image = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(ROOT / "launcher/Cathedral.png"), 950, 592, False)
+    image = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(backend.HERE / "Cathedral.png"), 950, 592, False)
     backdrop = Gtk.Image()
     overlay = Gtk.Overlay()
     overlay.add(backdrop)
@@ -329,7 +331,7 @@ def gui():
                 return
             pending = reply.removeprefix("update|") if reply.startswith("update|") else None
             show("settings", f"{pending} available. Install update to download and restart." if pending else reply)
-        perform(title, lambda progress: run(ROOT / "launcher" / script, args, progress), complete)
+        perform(title, lambda progress: run(backend.HERE / script, args, progress), complete)
 
     def choose(role, folder=False):
         action = Gtk.FileChooserAction.SELECT_FOLDER if folder else Gtk.FileChooserAction.OPEN
@@ -510,10 +512,11 @@ def main(argv):
     try:
         if not argv:
             return gui()
-        if argv == ["--play"]:
-            return launch().wait()
+        if argv in (["--play"], ["--play", "--setup-if-needed"]):
+            child = launch(setup_if_needed="--setup-if-needed" in argv)
+            return gui() if child is None else child.wait()
         if argv == ["--check-updates"]:
-            return subprocess.call([sys.executable, "-I", "-B", ROOT / "launcher/check_updates.py"])
+            return subprocess.call([sys.executable, "-I", "-B", backend.HERE / "check_updates.py"])
         if argv in (["-h"], ["--help"]):
             print("Run ./Hellboy.sh to open the launcher, --play to play, or --check-updates to check GitHub.")
         return setup.main(argv)

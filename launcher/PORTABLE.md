@@ -1,6 +1,6 @@
 # Hellboy · B.P.R.D. Edition for Windows x64
 
-Extract the entire ZIP and open `Hellboy-BPRD-Windows-x64`. Keep **Hellboy Launcher.exe**, `recomplauncher.json` and the three folders together. Use `assets` for your disc and optional chapters. The `game` folder holds the runtime and your local profile. The `support` folder contains the setup tools, bundled Python, documentation and notices. The launcher uses .NET Framework 4.8.
+Extract the entire ZIP and open `Hellboy-BPRD-Windows-x86_64`. Keep **Hellboy Launcher.exe**, **Play Hellboy.exe**, `recomplauncher.json` and the three folders together. Use `assets` for your disc and optional chapters. The `game` folder holds the runtime and your local profile. The `support` folder contains the setup tools, bundled Python, launcher artwork, documentation and notices. The launcher uses .NET Framework 4.8.
 
 ## Install
 
@@ -10,6 +10,8 @@ Extract the entire ZIP and open `Hellboy-BPRD-Windows-x64`. Keep **Hellboy Launc
 4. For **Disposable Army** or **Out of Gas**, place your original prototype ZIP or raw LIVE package in `assets`. Use the **DLC** tab to install each chapter separately. In Hellboy choose **Single Player → Downloads**.
 
 ## Playing
+
+Double-click **Play Hellboy.exe** to start a prepared game directly. It opens **Hellboy Launcher.exe** if setup is incomplete. Use the full launcher for settings, DLC and updates.
 
 Use **Enter** to start, the arrow keys or **WASD** to navigate and **Esc** to go back or pause. **Options** in the game contains graphics, audio and keyboard settings. **F10** opens the RexLiveless Guide. Online functions require a network connection.
 
@@ -29,7 +31,13 @@ Close the game and open **Settings → Check for updates** in the standalone lau
 
 ### Moving from an earlier Windows 0.1
 
-If your installation contains `out/build/release`, download this ZIP once. The version stays at 0.1.
+Download the 0.1.1 ZIP once. The Windows 0.1 updater cannot install the new artwork files. Close the game and both launchers first.
+
+**If you already have a `game` folder**, back up your installation and extract the ZIP separately. For this 0.1 to 0.1.1 upgrade, copy only **Hellboy Launcher.exe**, **Play Hellboy.exe**, `recomplauncher.json` and `support` into the folder that contains your current launcher. Merge `support` and replace matching files. Leave `assets` and `game` untouched. Replacing the unchanged game executable can trigger a rebuild.
+
+If you already replaced the entire folder contents and see a compiler error, open **Hellboy Launcher.exe → Game files → Build shaders** to prepare the installed game again.
+
+**If you have `out/build/release`**, follow these steps.
 
 1. Close Hellboy and both launchers. Extract the new ZIP to a separate writable folder. Keep the previous installation as a backup.
 2. Copy your disc files and `dlc-packages` from the old `assets` into the new `assets`. Leave the old `.hellboy-ready.json` behind. You can also select your original ISO during setup.
@@ -41,5 +49,5 @@ If your installation contains `out/build/release`, download this ZIP once. The v
 - Put the entire installation on a local writable drive. If you move the installation to another PC, refresh game files and shaders in the launcher. Keep generated caches local to each PC.
 - Use **Game files → Verify files** to check the installed disc and caches. For damaged files, select a verified source and use **Repair**. If setup reports a missing tool, extract the full ZIP again. Detailed compiler output is in `game/logs/compile.log`.
 - To back up progress, close Hellboy and preserve `game/hdd` and `game/settings.toml`. The launcher stores its own preferences in `support/launcher/preferences.ini`.
-- RecompLauncher can use the included `recomplauncher.json`. Optional DLC remains in the standalone launcher.
+- RecompLauncher uses the included `recomplauncher.json` and **Play Hellboy.exe** for setup and play. Optional DLC remains in the standalone launcher.
 - See `support/licenses` and the license files beside the runtime, compiler and setup interpreter for third-party notices.

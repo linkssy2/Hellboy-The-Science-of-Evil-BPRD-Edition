@@ -10,13 +10,13 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "launcher"))
-from check_updates import release_info
+from check_updates import PACKAGE, release_info
 from install_update import owned
 BUILD = ROOT / "out/build/release"
 GAME = "game/"
 PAYLOAD = "support/payload/"
 PYTHON = PAYLOAD + "python/"
-NAME = "Hellboy-BPRD-Windows-x64"
+NAME = PACKAGE.removesuffix(".zip")
 PROGRAMS = Path("C:/Program Files (x86)")
 VC = PROGRAMS / "Microsoft Visual Studio/2022/BuildTools/VC/Redist/MSVC"
 CRT = ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140_atomic_wait.dll")
@@ -72,7 +72,7 @@ def inputs(python, redist):
         yield name, ROOT / "out/launcher/portable" / name
     yield "recomplauncher.json", ROOT / "recomplauncher.json"
     for name in ("setup_backend.py", "shader_setup.py", "portable_build.py", "check_updates.py",
-                 "install_update.py", "release.json", "files.sha256"):
+                 "install_update.py", "release.json", "files.sha256", "Cathedral.png", "RightHand.cur"):
         yield PAYLOAD + name, ROOT / "launcher" / name
     yield "assets/SETUP.txt", ROOT / "launcher/SETUP.txt"
     yield "support/Read me.md", ROOT / "launcher/PORTABLE.md"
@@ -121,10 +121,15 @@ def package(target, python, redist):
                 data = source.read_bytes()
                 if name == "recomplauncher.json":
                     data = data.replace(b"{install}/out/build/release/", b"{install}/game/")
-                    if b"{install}/out/" in data or "{install}/game/Hellboy.exe" not in json.loads(data)["prepare"]["done"]:
+                    manager = json.loads(data)
+                    if (b"{install}/out/" in data or "{install}/game/Hellboy.exe" not in manager["prepare"]["done"]
+                            or any(manager[key]["program"] != ["Play Hellboy.exe"] for key in ("start", "prepare"))):
                         raise ValueError("Unexpected RecompLauncher layout.")
-                if name in ("Hellboy Launcher.exe", "Play Hellboy.exe") and r"support\payload".encode("utf-16-le") not in data:
-                    raise ValueError("Rebuild the portable launcher with tools/build_launcher.ps1 -Portable.")
+                if name in ("Hellboy Launcher.exe", "Play Hellboy.exe"):
+                    if (r"support\payload".encode("utf-16-le") not in data
+                            or (b"RecompLauncher" in data) != (name == "Play Hellboy.exe")
+                            or b"HellboyLauncher.Cathedral" in data or b"HellboyLauncher.RightHand" in data):
+                        raise ValueError("Rebuild both executables with tools/build_launcher.ps1 -Portable.")
                 if (not data and not name.endswith(".py")) or (name.endswith((".exe", ".dll", ".pyd")) and not data.startswith(b"MZ")):
                     raise ValueError(f"Invalid package input {source}")
                 if name == GAME + "Hellboy.exe" and b"Hellboy shader preparation v1" not in data:

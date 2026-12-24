@@ -143,6 +143,7 @@ namespace HellboyLauncher
                 Press("DiscTab"); Press("Back"); Snap("after-dlc");
             }
             else if (mode == "navigate") {
+                Require(Find<Image>("Cathedral").Source != null, "external Cathedral background loaded");
                 CheckPadActivity();
                 var pointer = QueryPointer(Find<Button>("Play"), Cursors.Hand);
                 Require(SystemParameters.HighContrast ? pointer == Cursors.Hand :
@@ -156,7 +157,9 @@ namespace HellboyLauncher
                 ui.Gamepad(Key.Down,true);
                 Require(Find<Button>("Files").IsFocused && ui.Window.ForceCursor, "controller focus");
                 Require(QueryPointer(Find<Button>("Files"), Cursors.Hand) == Cursors.None, "controller hides pointer");
-                ui.Gamepad(Key.Return,true); Require(Visible("Scan"), "open files");
+                ui.Gamepad(Key.Return,true);
+                await Wait(() => !Find<Button>("Cancel").IsVisible, 30);
+                Require(Visible("Scan"), "open files");
                 ui.Gamepad(Key.Escape,true); ui.Gamepad(Key.Down,true); ui.Gamepad(Key.Down,true); ui.Gamepad(Key.Return,true);
                 Require(Visible("Reduce"), "back and open settings");
                 var reduce = Find<CheckBox>("Reduce");

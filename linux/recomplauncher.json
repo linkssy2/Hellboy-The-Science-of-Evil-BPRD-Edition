@@ -10,9 +10,9 @@
     "formats": [{"type": "file", "extensions": ["iso"]}, {"type": "folder"}],
     "check": {"ids": ["4B4E07D3"], "file": "default.xex", "xdvdfs": "default.xex"}
   }],
-  "start": {"program": ["linux/recomplauncher.sh"], "args": ["launch"]},
+  "start": {"program": ["support/payload/recomplauncher.sh"], "args": ["launch"]},
   "prepare": {
-    "program": ["linux/recomplauncher.sh"],
+    "program": ["support/payload/recomplauncher.sh"],
     "args": ["prepare", "--game={input:game}"],
     "label": "Verify Hellboy, build the game and prepare Vulkan shaders",
     "keeps_copy": true,

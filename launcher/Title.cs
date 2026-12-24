@@ -1,4 +1,6 @@
 using System;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -61,16 +63,19 @@ namespace HellboyLauncher
             return bitmap;
         }
 
-        static ImageSource Picture(string name)
-        {
-            using (var s = typeof(Launcher).Assembly.GetManifestResourceStream("HellboyLauncher." + name))
-                return BitmapFrame.Create(s, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-        }
-
         void LoadTitle()
         {
-            Find<Image>("Badge").Source = Window.Icon = Picture("Icon");
-            Find<Image>("Cathedral").Source = Picture("Cathedral");
+            using (var icon = typeof(Launcher).Assembly.GetManifestResourceStream("HellboyLauncher.Icon"))
+                Find<Image>("Badge").Source = Window.Icon = BitmapFrame.Create(icon, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            try
+            {
+                using (var art = File.OpenRead(Path.Combine(Runtime.PayloadDir, "Cathedral.png")))
+                    Find<Image>("Cathedral").Source = BitmapFrame.Create(art, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            }
+            catch (Exception error)
+            {
+                Trace.TraceWarning("Using plain background. {0}", error.Message);
+            }
             Find<Image>("Wordmark").Source = Lettering();
             var ash = Find<Canvas>("Ash");
             var rng = new Random(92);

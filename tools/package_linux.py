@@ -18,16 +18,15 @@ from gi.repository import GdkPixbuf
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "launcher"))
-from check_updates import release_info
-from install_update import owned, REQUIRED, PROGRAMS
+from check_updates import PACKAGE, release_info
+from install_update import owned, PAYLOAD, PROGRAMS, REQUIRED, SUMS
 
-NAME = "Hellboy-BPRD-Linux-x86_64"
+NAME = PACKAGE.removesuffix(".tar.gz")
 BUILD = ROOT / "out/build/linux-native"
 DEPS = ROOT / ".deps/native-linux"
 LIB = Path("/usr/lib/x86_64-linux-gnu")
 CONFIG = ("graphics.toml", "resources.toml", "audio.toml")
-SCRIPTS = {"Hellboy.sh", "linux/recomplauncher.sh"}
-SUMS = "SHA256SUMS"
+SCRIPTS = {name for name in PROGRAMS if name.endswith(".sh")}
 
 
 def relocated(path, stage, rpath):
@@ -99,22 +98,25 @@ def inputs(stage):
     if not release_info(ROOT / "launcher/release.json"):
         raise ValueError("Set the release repository and version before packaging.")
     yield "Hellboy.sh", ROOT / "linux/Hellboy.sh"
-    yield "README.md", ROOT / "linux/README.md"
+    yield "Play Hellboy.sh", ROOT / "linux/Play Hellboy.sh"
+    yield "support/Read me.md", ROOT / "linux/README.md"
     yield "recomplauncher.json", ROOT / "linux/recomplauncher.json"
     yield "assets/SETUP.txt", (b"Place your Hellboy ISO or extracted disc folder here. Run Hellboy.sh and choose Install.\n"
                                b"For optional chapters, put the ZIP or LIVE files here and choose DLC in the launcher.\n")
-    yield "launcher/windows-defaults.txt", ROOT / "config/windows-defaults.txt"
+    yield PAYLOAD + "windows-defaults.txt", ROOT / "config/windows-defaults.txt"
+    yield PAYLOAD + "tools/extract_xdvdfs.py", ROOT / "tools/extract_xdvdfs.py"
     for name in ("linux/frontend.py", "linux/setup.py", "linux/build_guest.py", "linux/recomplauncher.sh",
-                 "tools/extract_xdvdfs.py", "launcher/setup_backend.py", "launcher/shader_setup.py",
+                 "launcher/setup_backend.py", "launcher/shader_setup.py",
                  "launcher/check_updates.py", "launcher/install_update.py", "launcher/release.json",
                  "launcher/files.sha256", "launcher/Cathedral.png"):
-        yield name, ROOT / name
+        yield PAYLOAD + Path(name).name, ROOT / name
     yield "game/linux/Hellboy.png", ROOT / "out/launcher/Hellboy.png"
     yield "game/linux/RightHand.cur", ROOT / "launcher/RightHand.cur"
-    yield "linux/Title.png", wordmark()
+    yield PAYLOAD + "Title.png", wordmark()
     for name, source in runtime(stage):
         yield "game/" + name, source
-    yield from licenses()
+    for name, source in licenses():
+        yield "support/" + name, source
 
 
 def runtime(stage):
@@ -172,6 +174,8 @@ def package(output):
                     raise ValueError(f"Empty input {name}")
                 if name in SCRIPTS:
                     data = data.replace(b"\r\n", b"\n")
+                    if not data.startswith(b"#!/bin/sh\n") or b"\r" in data:
+                        raise ValueError(f"Invalid Linux script {name}")
                 if name in PROGRAMS - SCRIPTS or name.startswith("game/lib/"):
                     if not data.startswith(b"\x7fELF\x02\x01") or data[18:20] != b"\x3e\0":
                         raise ValueError(f"Invalid x86-64 ELF file {name}")
@@ -190,7 +194,7 @@ def package(output):
         with tarfile.open(archive, "r|gz") as tar:
             for entry in tar:
                 root, _, name = entry.name.partition("/")
-                if (root != NAME or not entry.isfile() or
+                if (root != NAME or not entry.isfile() or entry.mode != (0o755 if name in PROGRAMS else 0o644) or
                         hashlib.sha256(tar.extractfile(entry).read()).hexdigest() != hashes.pop(name, None)):
                     raise ValueError(f"Archive verification failed at {entry.name}")
         if hashes:

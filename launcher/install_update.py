@@ -21,26 +21,29 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from check_updates import LIMIT, PACKAGE, WINDOWS, install_asset, latest_release, release_info, version
 
-PAYLOAD = "support/payload/" if WINDOWS else "launcher/"
-TOOLS = PAYLOAD + "tools/" if WINDOWS else "tools/"
-LICENSES = "support/licenses/" if WINDOWS else "licenses/"
+PAYLOAD = "support/payload/"
+TOOLS = PAYLOAD + "tools/"
+LICENSES = "support/licenses/"
 IDENTITY = PAYLOAD + "release.json"
-SUMS = "support/SHA256SUMS" if WINDOWS else "SHA256SUMS"
+SUMS = "support/SHA256SUMS"
 READY = "assets/.hellboy-ready.json"
 PYTHON = PAYLOAD + "python/"
 GAME = "game/"
 LAUNCHER = "Hellboy Launcher.exe" if WINDOWS else "Hellboy.sh"
 HOST = GAME + ("Hellboy.exe" if WINDOWS else "Hellboy")
-REQUIRED = {LAUNCHER, HOST, IDENTITY, "recomplauncher.json", "assets/SETUP.txt", TOOLS + "extract_xdvdfs.py",
+REQUIRED = {LAUNCHER, HOST, IDENTITY, "recomplauncher.json", "assets/SETUP.txt", "support/Read me.md",
+            TOOLS + "extract_xdvdfs.py", PAYLOAD + "windows-defaults.txt",
             *(PAYLOAD + name for name in ("files.sha256", "check_updates.py", "install_update.py",
                                            "setup_backend.py", "shader_setup.py"))}
 if WINDOWS:
-    REQUIRED.update({"Play Hellboy.exe", "support/Read me.md", PYTHON + "python.exe", PYTHON + "python312._pth",
-                     PAYLOAD + "portable_build.py", PAYLOAD + "portable.json", PAYLOAD + "windows-defaults.txt"})
+    REQUIRED.update({"Play Hellboy.exe", PYTHON + "python.exe", PYTHON + "python312._pth",
+                     PAYLOAD + "portable_build.py", PAYLOAD + "portable.json",
+                     PAYLOAD + "Cathedral.png", PAYLOAD + "RightHand.cur"})
 else:
-    PROGRAMS = {LAUNCHER, HOST, "linux/recomplauncher.sh", "game/compiler/clang++",
+    PROGRAMS = {LAUNCHER, "Play Hellboy.sh", HOST, PAYLOAD + "recomplauncher.sh", "game/compiler/clang++",
                 "game/compiler/ld.lld", "game/compiler/xex_recomp"}
-    REQUIRED.update(PROGRAMS, {"README.md", "linux/frontend.py", "linux/setup.py", "linux/build_guest.py"})
+    REQUIRED.update(PROGRAMS, {"game/linux/RightHand.cur", "game/linux/Hellboy.png"},
+                    (PAYLOAD + name for name in ("frontend.py", "setup.py", "build_guest.py", "Title.png", "Cathedral.png")))
 
 
 class RollbackError(RuntimeError):
@@ -69,9 +72,7 @@ def owned(name):
                 or bool(re.fullmatch(r"game/(compiler/)?(avcodec-\d+|avutil-\d+|swresample-\d+|dxcompiler|dxil|"
                                      r"msvcp\d+(_atomic_wait)?|vcruntime\d+(_1)?)\.dll", name)))
     return (name.startswith(("game/lib/", "game/compiler/lib/"))
-            or bool(re.fullmatch("game/compiler/[^/]+", name))
-            or name in {"game/linux/RightHand.cur", "game/linux/Hellboy.png", "launcher/windows-defaults.txt",
-                        "launcher/Cathedral.png", "linux/Title.png", "linux/RightHand.png"})
+            or bool(re.fullmatch("game/compiler/[^/]+", name)))
 
 
 def local(root, name):
@@ -206,7 +207,7 @@ def plan(root, new):
             changes[name] = (old[name], None)
     # Leave a prepared game alone for launcher-only updates.
     if any(n == HOST or n.startswith((GAME + "compiler/", "game/lib/", TOOLS)) or
-           n in (PAYLOAD + "portable_build.py", PAYLOAD + "portable.json", "linux/build_guest.py",
+           n in (PAYLOAD + "portable_build.py", PAYLOAD + "portable.json", PAYLOAD + "build_guest.py",
                  PAYLOAD + "shader_setup.py", PAYLOAD + "files.sha256") for n in changes):
         marker = digest(local(root, READY))
         if marker is not None:
@@ -399,7 +400,7 @@ def main():
     parser.add_argument("--wait-pid", type=int, default=0)
     args = parser.parse_args()
     require(os.environ.get("RECOMPLAUNCHER") != "1", "RecompLauncher manages updates for this installation.")
-    root = HERE.parents[1] if WINDOWS else HERE.parent
+    root = HERE.parents[1]
     require(HERE == root / PAYLOAD, "Use the standalone Hellboy launcher.")
     if args.finish:
         require(WINDOWS)

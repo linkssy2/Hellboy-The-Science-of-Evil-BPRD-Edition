@@ -9,7 +9,9 @@ import sys
 RELEASE = Path(__file__).with_name("release.json")
 LIMIT = 1024 * 1024
 WINDOWS = os.name == "nt"
-PACKAGE = "Hellboy-BPRD-Windows-x64.zip" if WINDOWS else "Hellboy-BPRD-Linux-x86_64.tar.gz"
+# v0.1 rejects the external Windows artwork and the new Linux layout.
+# Distinct asset names make those clients offer the release page once.
+PACKAGE = "Hellboy-BPRD-Windows-x86_64.zip" if WINDOWS else "Hellboy-BPRD-Linux-x64.tar.gz"
 OFFLINE = "Update checks will be available after the first GitHub release."
 
 
@@ -97,9 +99,8 @@ def check():
         return "No numbered GitHub release has been published yet."
     tag = release["tag_name"]
     if version(tag) > installed:
-        # Both packages keep the inventory one directory above the helper scripts.
         payload = RELEASE.parent
-        portable = (payload.name == "payload" and payload.parent.name == "support") if WINDOWS else payload.name == "launcher"
+        portable = payload.name == "payload" and payload.parent.name == "support"
         if portable and (payload.parent / "SHA256SUMS").is_file() and install_asset(release):
             return "update|" + tag
         return f"Version {tag.removeprefix('v')} is available. https://github.com/{repo}/releases/tag/{tag}"

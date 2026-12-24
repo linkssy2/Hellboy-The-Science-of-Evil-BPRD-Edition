@@ -15,9 +15,6 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
 [assembly: AssemblyTitle("Hellboy: The Science of Evil — B.P.R.D. Edition")]
-[assembly: AssemblyProduct("Hellboy: The Science of Evil — B.P.R.D. Edition")]
-[assembly: AssemblyFileVersion("0.1.0.0")]
-[assembly: AssemblyInformationalVersion("0.1")]
 
 namespace HellboyLauncher
 {
@@ -45,18 +42,27 @@ namespace HellboyLauncher
         [STAThread]
         static int Main(string[] args)
         {
+            // Older installations may still have the 0.1 manager manifest cached.
+            if (args.Length != 0)
+            {
+                try
+                {
+                    var start = new ProcessStartInfo(Path.Combine(Runtime.Root, "Play Hellboy.exe"),
+                        String.Join(" ", args.Select(Runtime.Quote))) { WorkingDirectory = Runtime.Root, UseShellExecute = false };
+                    using (var helper = Process.Start(start))
+                    {
+                        helper.WaitForExit();
+                        return helper.ExitCode;
+                    }
+                }
+                catch (Exception error) { Console.Error.WriteLine(error.Message); return 1; }
+            }
             bool first;
             string instance = Runtime.Instance;
             using (var gate = new Mutex(true, instance + "Launcher", out first))
             using (var activate = new EventWaitHandle(false, EventResetMode.AutoReset, instance + "Raise"))
             {
-                if (!first)
-                {
-                    if (args.Length == 0) { activate.Set(); return 0; }
-                    Console.Error.WriteLine("Close the standalone Hellboy launcher first.");
-                    return 3;
-                }
-                if (args.Length != 0) return RecompLauncher.Run(args);
+                if (!first) { activate.Set(); return 0; }
                 try
                 {
                     var app = new Application();
@@ -81,7 +87,7 @@ namespace HellboyLauncher
             var assembly = Assembly.GetExecutingAssembly();
             using (var stream = assembly.GetManifestResourceStream("HellboyLauncher.MainWindow"))
                 Window = (Window)XamlReader.Load(stream);
-            LoadPointer(assembly);
+            LoadPointer();
             LoadTitle();
             var area = SystemParameters.WorkArea;
             double scale = Math.Min(1, Math.Min(area.Width / Window.Width, area.Height / Window.Height));
@@ -168,12 +174,12 @@ namespace HellboyLauncher
             Select(running ? Button("Files") : Button("Play"));
         }
 
-        void LoadPointer(Assembly assembly)
+        void LoadPointer()
         {
             Cursor hand;
             try
             {
-                using (var stream = assembly.GetManifestResourceStream("HellboyLauncher.RightHand"))
+                using (var stream = File.OpenRead(Path.Combine(Runtime.PayloadDir, "RightHand.cur")))
                     hand = new Cursor(stream, true);
             }
             catch (Exception error)

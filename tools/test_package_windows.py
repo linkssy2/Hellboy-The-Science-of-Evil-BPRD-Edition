@@ -31,11 +31,18 @@ def verify(path):
                 "support/licenses/RexLiveless/assets/fonts/OFL.txt"} <= files
         assert {n.removeprefix(PAYLOAD) for n in files if n.startswith(PAYLOAD) and not n.startswith(PYTHON)} == {
             "portable.json", "setup_backend.py", "shader_setup.py", "portable_build.py", "check_updates.py",
-            "install_update.py", "release.json", "files.sha256", "windows-defaults.txt", "tools/extract_xdvdfs.py"}
-        assert r"support\payload".encode("utf-16-le") in z.read(prefix + "Hellboy Launcher.exe")
+            "install_update.py", "release.json", "files.sha256", "windows-defaults.txt", "tools/extract_xdvdfs.py",
+            "Cathedral.png", "RightHand.cur"}
+        ui = z.read(prefix + "Hellboy Launcher.exe")
+        assert r"support\payload".encode("utf-16-le") in ui and b"HellboyLauncher.MainWindow" in ui
+        assert b"RecompLauncher" not in ui
         direct = z.read(prefix + "Play Hellboy.exe")
         assert r"support\payload".encode("utf-16-le") in direct and b"PlayShortcut" in direct
-        assert b"HellboyLauncher.Hashes" in direct and b"HellboyLauncher.MainWindow" not in direct
+        assert b"RecompLauncher" in direct and b"HellboyLauncher.Hashes" in direct and b"HellboyLauncher.MainWindow" not in direct
+        for name in ("Cathedral.png", "RightHand.cur"):
+            art = z.read(prefix + PAYLOAD + name)
+            assert art == (ROOT / "launcher" / name).read_bytes()
+            assert art not in ui and art not in direct
         expected = {*BINARIES, *CRT, "FFmpeg-LICENSE.txt",
                     *("compiler/" + n for n in (*COMPILER, *CRT)),
                     *("compiler/config/" + n for n in ("game.toml", "graphics.toml", "resources.toml",
@@ -49,7 +56,7 @@ def verify(path):
         raw = z.read(prefix + "recomplauncher.json")
         assert b"{install}/out/" not in raw
         manager = json.loads(raw)
-        assert manager["start"]["program"] == manager["prepare"]["program"] == ["Hellboy Launcher.exe"]
+        assert manager["start"]["program"] == manager["prepare"]["program"] == ["Play Hellboy.exe"]
         assert manager["start"]["args"] == ["launch"]
         assert manager["prepare"]["args"] == ["prepare", "--game={input:game}"]
         assert len(manager["inputs"]) == 1 and manager["inputs"][0]["role"] == "game"
@@ -77,13 +84,29 @@ def verify(path):
                 assert recipe[name.removeprefix(GAME)] == sha, name
         print(f"PASS all {len(files)} entries verified, no installed game, DLC, saves, preferences or caches")
         if sys.platform == "win32":
-            with TemporaryDirectory() as tmp:
-                z.extractall(tmp, (prefix + name for name in files if name.startswith(PYTHON)))
+            with TemporaryDirectory(prefix="Hellboy test é ") as tmp:
+                z.extractall(tmp)
+                root = Path(tmp) / NAME
                 env = dict(os.environ, PATH=str(Path(os.environ["SystemRoot"]) / "System32"))
-                subprocess.run([Path(tmp) / NAME / PYTHON / "python.exe", "-I", "-B", "-c",
+                subprocess.run([root / PYTHON / "python.exe", "-I", "-B", "-c",
                                 "import ssl, http.client, hashlib, ctypes, zipfile, zlib; "
                                 "ssl.create_default_context(); print('PASS embedded HTTPS', ssl.OPENSSL_VERSION)"],
                                cwd=tmp, env=env, check=True)
+                for exe in (manager["start"]["program"][0], "Hellboy Launcher.exe"):
+                    def reject(*args):
+                        run = subprocess.run([root / exe, *args], cwd=tmp, env=env, capture_output=True,
+                                             encoding="utf-8", timeout=30)
+                        assert run.returncode == 1, run
+                        return run
+                    assert "Select Install" in reject(*manager["start"]["args"]).stderr
+                    assert "Use prepare" in reject("prepare", "--army=bad").stderr
+                    invalid = Path(tmp) / "Wrong disc.iso"
+                    invalid.write_bytes(b"invalid")
+                    args = [a.replace("{input:game}", str(invalid)) for a in manager["prepare"]["args"]]
+                    report = reject(*args).stdout
+                    assert report.startswith("PROGRESS 0 ") and "PROGRESS 100 " not in report, report
+                    assert not (root / "assets/.hellboy-ready.json").exists()
+                print("PASS manager and legacy entry reject invalid inputs without opening the UI")
         print("PASS updater", repo, version)
         print(f"SHA256 {digest}")
 

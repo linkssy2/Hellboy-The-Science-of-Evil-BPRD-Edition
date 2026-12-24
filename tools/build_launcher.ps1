@@ -45,13 +45,11 @@ try {
 $options = @('/nologo','/platform:x64','/optimize+','/warnaserror+','/codepage:65001',
     "/win32manifest:$source\app.manifest","/win32icon:$icon","/resource:$png,HellboyLauncher.Icon",
     "/resource:$source\MainWindow.xaml,HellboyLauncher.MainWindow",
-    "/resource:$source\Cathedral.png,HellboyLauncher.Cathedral",
-    "/resource:$source\RightHand.cur,HellboyLauncher.RightHand",
     "/resource:$source\files.sha256,HellboyLauncher.Hashes")
 foreach ($assembly in 'System','System.Core','System.Xaml','System.Web.Extensions','System.Windows.Forms','WPF\PresentationFramework','WPF\PresentationCore','WPF\WindowsBase') {
     $options += "/reference:$framework\$assembly.dll"
 }
-$files = @("$source\Launcher.cs","$source\Runtime.cs","$source\RecompLauncher.cs","$source\Setup.cs","$source\Controller.cs","$source\Title.cs")
+$files = @("$source\Launcher.cs","$source\Runtime.cs","$source\Setup.cs","$source\Controller.cs","$source\Title.cs")
 $output = Join-Path $root 'Hellboy Launcher.exe'
 if ($Portable) {
     $stage = Join-Path $stage 'portable'
@@ -67,12 +65,13 @@ if ($Testing) {
 & $compiler @options "/out:$output" @files
 if ($LASTEXITCODE) { throw "Launcher compilation failed with exit code $LASTEXITCODE." }
 $output
-if ($Portable -and !$Testing) {
-    $play = Join-Path $stage 'Play Hellboy.exe'
-    $playOptions = @('/nologo','/target:winexe','/platform:x64','/optimize+','/warnaserror+','/define:LAUNCHER_PORTABLE',
+if (!$Testing) {
+    $play = Join-Path (Split-Path $output -Parent) 'Play Hellboy.exe'
+    $playOptions = @('/nologo','/target:winexe','/platform:x64','/optimize+','/warnaserror+',
         '/codepage:65001','/reference:System.Windows.Forms.dll','/reference:System.Web.Extensions.dll',
         "/win32manifest:$source\app.manifest","/win32icon:$icon","/resource:$source\files.sha256,HellboyLauncher.Hashes")
-    & $compiler @playOptions "/out:$play" "$source\Play.cs" "$source\Runtime.cs"
+    if ($Portable) { $playOptions += '/define:LAUNCHER_PORTABLE' }
+    & $compiler @playOptions "/out:$play" "$source\Play.cs" "$source\Runtime.cs" "$source\RecompLauncher.cs"
     if ($LASTEXITCODE) { throw "Direct-play compilation failed with exit code $LASTEXITCODE." }
     $play
 }

@@ -4,9 +4,14 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
+
+[assembly: AssemblyProduct("Hellboy: The Science of Evil — B.P.R.D. Edition")]
+[assembly: AssemblyFileVersion("0.1.1.0")]
+[assembly: AssemblyInformationalVersion("0.1.1")]
 
 namespace HellboyLauncher
 {
@@ -294,6 +299,12 @@ namespace HellboyLauncher
             throw new FileNotFoundException("Install Python 3.11 or newer to prepare or verify game files.");
         }
 #endif
+
+        internal static string Quote(string arg)
+        {
+            if (arg.Contains("\"")) throw new ArgumentException("Invalid path.");
+            return "\"" + arg + new string('\\', arg.Length - arg.TrimEnd('\\').Length) + "\"";
+        }
 
         internal static ProcessStartInfo PythonCommand(string script, string arguments)
         {

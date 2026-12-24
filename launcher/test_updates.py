@@ -19,7 +19,7 @@ REPO = "example/Hellboy"
 TAG = "v1.2.0"
 
 
-def package(version, extra=None, zip_prefix="Hellboy-BPRD-Windows-x64/"):
+def package(version, extra=None, zip_prefix=update.PACKAGE.removesuffix(".zip") + "/"):
     data = {name: b"same" for name in sorted(update.REQUIRED)}
     data[update.IDENTITY] = json.dumps({"repo": REPO, "version": version}).encode()
     data[update.HOST] = version.encode()
@@ -144,20 +144,27 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 update.extract(io.BytesIO(package("1.2.0", {n: b"x"})), self.stage / str(i))
 
-    @unittest.skipUnless(update.WINDOWS, "Windows ZIP layout")
-    def test_windows_layout(self):
+    def test_release_layout(self):
         self.assertEqual(self.identity, self.base / "support/payload/release.json")
+        play = "Play Hellboy.exe" if update.WINDOWS else "Play Hellboy.sh"
         self.assertEqual({p.name for p in self.base.iterdir()},
-                         {"Hellboy Launcher.exe", "Play Hellboy.exe", "assets", "game", "support", "recomplauncher.json"})
-        for name in ("game/Hellboy.exe", "support/SHA256SUMS", "support/payload/python/python.exe",
+                         {update.LAUNCHER, play, "assets", "game", "support", "recomplauncher.json"})
+        for name in (update.HOST, "support/SHA256SUMS",
                      "support/payload/tools/extract_xdvdfs.py", "support/Read me.md"):
             self.assertTrue((self.base / name).is_file(), name)
+        if update.WINDOWS:
+            self.assertTrue((self.base / "support/payload/python/python.exe").is_file())
+            for name in ("Cathedral.png", "RightHand.cur"):
+                self.assertTrue((self.base / update.PAYLOAD / name).is_file())
+            for prefix in ("", "Other/"):
+                with self.assertRaises(ValueError):
+                    update.extract(io.BytesIO(package("1.2.0", zip_prefix=prefix)), self.stage / "wrong")
+        else:
+            for name in (update.LAUNCHER, play, "support/payload/recomplauncher.sh"):
+                self.assertTrue(os.access(self.base / name, os.X_OK), name)
         for name in ("licenses/extra.txt", "out/build/release/Hellboy.exe", "tools/extract_xdvdfs.py",
-                     "launcher/release.json", "support/launcher/.setup.lock"):
+                     "launcher/release.json", "linux/frontend.py", "support/launcher/.setup.lock"):
             self.assertFalse(update.owned(name), name)
-        for prefix in ("", "Other/"):
-            with self.assertRaises(ValueError):
-                update.extract(io.BytesIO(package("1.2.0", zip_prefix=prefix)), self.stage / "wrong")
         with patch.object(check, "latest_release", return_value=self.release):
             (self.base / update.SUMS).rename(self.base / "SHA256SUMS")
             self.assertNotIn("update|", check.check())
@@ -165,10 +172,18 @@ class ReleaseTests(unittest.TestCase):
     def test_launcher_only_keeps_preparation(self):
         new = self.stage / "new"
         (self.base / update.READY).write_bytes(b"ready")
-        data = package("1.2.0", {update.HOST: b"1.1.0", update.LAUNCHER: b"new launcher"})
+        play = "Play Hellboy.exe" if update.WINDOWS else "Play Hellboy.sh"
+        changes = {update.HOST: b"1.1.0", update.LAUNCHER: b"new launcher", play: b"new play"}
+        if update.WINDOWS:
+            changes.update({update.PAYLOAD + "Cathedral.png": b"new artwork", update.PAYLOAD + "RightHand.cur": b"new cursor"})
+        data = package("1.2.0", changes)
         update.extract(io.BytesIO(data), new)
         update.commit(self.base, self.stage, update.plan(self.base, new))
         self.assertEqual((self.base / update.READY).read_bytes(), b"ready")
+        for name, expected in changes.items():
+            self.assertEqual((self.base / name).read_bytes(), expected)
+        if not update.WINDOWS:
+            self.assertTrue(os.access(self.base / play, os.X_OK))
 
     def test_version_mismatch(self):
         data = package("1.3.0")

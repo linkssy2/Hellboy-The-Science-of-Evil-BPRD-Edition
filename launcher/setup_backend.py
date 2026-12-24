@@ -251,11 +251,15 @@ def check_runtime():
             "exe": hashlib.sha256(exe).hexdigest(), "dll": hashlib.sha256(dll).hexdigest()}
 
 
+def lock_path():
+    return ROOT / ("support/launcher" if PACKAGED else "out/launcher") / ".setup.lock"
+
+
 @contextmanager
 def exclusive():
-    folder = local(ROOT / ("support/launcher" if PACKAGED else "out/launcher"))
-    folder.mkdir(parents=True, exist_ok=True)
-    with local(folder / ".setup.lock").open("a+b") as f:
+    lock = lock_path()
+    local(lock.parent).mkdir(parents=True, exist_ok=True)
+    with local(lock).open("a+b") as f:
         try:
             if os.name == "nt":
                 import msvcrt

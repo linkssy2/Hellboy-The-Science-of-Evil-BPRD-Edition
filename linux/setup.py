@@ -11,17 +11,18 @@ import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-GAME = ROOT / "game"
-sys.path[:0] = [str(HERE), str(ROOT / "launcher")]
+sys.path.insert(0, str(HERE))
+if HERE.name == "linux":  # Source checkout
+    sys.path.insert(1, str(HERE.parent / "launcher"))
 import setup_backend as backend
-from setup_backend import ASSETS, local
+from setup_backend import ASSETS, ROOT, local
 from build_guest import ensure_guest, digest
 import shader_setup as shader
 
+GAME = ROOT / "game"
 MARKER = ASSETS / backend.READY
 SPIRV = "shaders_spirv.bin"
-LOCK = ROOT / "out/launcher/.setup.lock"
+LOCK = backend.lock_path()
 
 
 def read_json(path):
@@ -122,7 +123,7 @@ def setup(args, progress):
             with TemporaryDirectory(dir=ASSETS, prefix=".hellboy-ready-") as tmp:
                 if not settings.exists():
                     seed = Path(tmp) / "settings.toml"
-                    shutil.copyfile(local(ROOT / "launcher/windows-defaults.txt"), seed)
+                    shutil.copyfile(local(backend.HERE / "windows-defaults.txt"), seed)
                     backend.dvd.publish_noreplace(seed, settings)
                 staged = Path(tmp) / backend.READY
                 staged.write_text(json.dumps(identity, sort_keys=True), encoding="utf-8")

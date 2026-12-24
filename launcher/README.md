@@ -2,7 +2,7 @@
 
 The [portable Windows package](PORTABLE.md) includes its own compiler and Python runtime. Follow the steps below when working from the project folder.
 
-For a Windows distribution, run `./tools/build_launcher.ps1 -Portable` before packaging. Use the executable under `out/launcher/portable/`. That build reads `game/` and `support/payload/` and stores preferences under `support/launcher/`. The project launcher uses the development paths below.
+For a Windows distribution, run `./tools/build_launcher.ps1 -Portable` before packaging. Both executables under `out/launcher/portable/` read `game/` and `support/payload/` and use preferences under `support/launcher/`. The package includes `Cathedral.png` and `RightHand.cur` under `support/payload/`. The project launcher reads them from `launcher/`.
 
 Start **Hellboy Launcher.exe** from the project root. Keep the launcher, `launcher/`, `tools/extract_xdvdfs.py`, `assets/` and the Windows build in `out/build/release/` together. Run `./tools/build_launcher.ps1` in PowerShell to rebuild the launcher with the .NET Framework 4.8 compiler. Setup and verification use Python 3.11 or later. Launching a prepared game does not need Python.
 
@@ -35,7 +35,7 @@ The standalone launcher stays offline at startup. Close the game and use **Setti
 
 ## RecompLauncher
 
-The root `recomplauncher.json` takes one input, the base disc. Close the standalone launcher first. The same executable accepts `prepare --game=PATH` and `launch` without opening another menu. The first command writes progress and checks the setup receipt. The second loads the saved Skip intro preference, waits for the game and returns its exit code. Add optional chapters separately using the standalone DLC tab. Backup paths exclude the Guide account directory.
+The root `recomplauncher.json` takes one input, the base disc. Close the standalone launcher first. **Play Hellboy.exe** accepts `prepare --game=PATH` and `launch` without opening another menu. The first command writes progress and checks the setup receipt. The second loads the saved Skip intro preference, waits for the game and returns its exit code. Without arguments, the shortcut plays directly or opens setup if needed. Add optional chapters separately using the standalone DLC tab. Backup paths exclude the Guide account directory.
 
 ## Local checks
 

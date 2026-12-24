@@ -32,6 +32,6 @@ The builds use [LLVM, Clang and LLD](https://llvm.org/), [CMake](https://cmake.o
 
 The maintainer confirmed permission to distribute the RexLiveless integration and bundled Guide artwork with B.P.R.D. Edition. Developers should review the [external files required for source builds](../third_party/SOURCE_REQUIRED.md).
 
-Project and dependency notices are in `support/licenses/` on Windows and `licenses/` on Linux. See `XEXRecomp/LICENSE` and `XEXRecomp/THIRD_PARTY.txt` inside that folder for the SDK. On Windows the FFmpeg, LLVM and Python license files sit beside their respective components. Linux includes additional notices in `licenses/native/`. Each dependency retains its own terms.
+Both packages include project and dependency notices in `support/licenses/`. See `XEXRecomp/LICENSE` and `XEXRecomp/THIRD_PARTY.txt` inside that folder for the SDK. On Windows the FFmpeg, LLVM and Python license files sit beside their respective components. Linux includes additional notices in `support/licenses/native/`. Each dependency retains its own terms.
 
 The launcher builds the game locally from the player's Xbox 360 disc files. Players supply any optional prototype packages separately.

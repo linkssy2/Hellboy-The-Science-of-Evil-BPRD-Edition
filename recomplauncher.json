@@ -30,7 +30,7 @@
   ],
   "start": {
     "program": [
-      "Hellboy Launcher.exe"
+      "Play Hellboy.exe"
     ],
     "args": [
       "launch"
@@ -38,7 +38,7 @@
   },
   "prepare": {
     "program": [
-      "Hellboy Launcher.exe"
+      "Play Hellboy.exe"
     ],
     "args": [
       "prepare",

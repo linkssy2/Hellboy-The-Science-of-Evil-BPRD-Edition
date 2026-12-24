@@ -41,7 +41,7 @@ python -I -B launcher/setup_backend.py shaders
 python -I -B launcher/setup_backend.py verify
 ```
 
-Open **Hellboy Launcher.exe** and select **Play**. To add optional chapters, place your original DLC ZIPs or LIVE files in `assets` and install each from the **DLC** tab. For further setup details, see the [launcher guide](../launcher/README.md).
+Open **Hellboy Launcher.exe** and select **Play**, or run **Play Hellboy.exe** directly once setup is complete. The launcher build creates both executables. RecompLauncher uses **Play Hellboy.exe** for preparation and launch. To add optional chapters, place your original DLC ZIPs or LIVE files in `assets` and install each from the **DLC** tab. For further setup details, see the [launcher guide](../launcher/README.md).
 
 Keep `assets`, `generated`, `evidence` and `out` private. They can contain game data, generated code, profiles and machine-specific files. Before replacing a build, back up `out/build/release/hdd` and `out/build/release/settings.toml`.
 

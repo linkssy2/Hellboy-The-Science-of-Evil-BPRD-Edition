@@ -9,13 +9,7 @@ namespace HellboyLauncher
     // RecompLauncher owns the UI and tracks this process for the game's lifetime.
     internal static class RecompLauncher
     {
-        internal static string Quote(string arg)
-        {
-            if (arg.Contains("\"")) throw new ArgumentException("Invalid path.");
-            return "\"" + arg + new string('\\', arg.Length - arg.TrimEnd('\\').Length) + "\"";
-        }
-
-        internal static int Run(string[] args)
+        internal static int Run(string[] args, bool first)
         {
             try
             {
@@ -23,6 +17,11 @@ namespace HellboyLauncher
                 var utf8 = new UTF8Encoding(false);
                 Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), utf8) { AutoFlush = true });
                 Console.SetError(new StreamWriter(Console.OpenStandardError(), utf8) { AutoFlush = true });
+                if (!first)
+                {
+                    Console.Error.WriteLine("Close the standalone Hellboy launcher first.");
+                    return 3;
+                }
                 Environment.SetEnvironmentVariable("RECOMPLAUNCHER", "1");
                 if (args.Length == 1 && args[0] == "launch")
                 {
@@ -36,7 +35,7 @@ namespace HellboyLauncher
                     args.Skip(1).Any(a => !a.StartsWith("--game=", StringComparison.Ordinal)))
                     throw new ArgumentException("Use prepare [--game=PATH] or launch. Use the DLC tab for optional chapters.");
                 if (Runtime.IsRunning()) throw new InvalidOperationException("Close Hellboy before preparing files.");
-                var start = Runtime.PythonCommand("setup_backend.py", String.Join(" ", args.Select(Quote)));
+                var start = Runtime.PythonCommand("setup_backend.py", String.Join(" ", args.Select(Runtime.Quote)));
                 using (var setup = Process.Start(start))
                 {
                     setup.ErrorDataReceived += (sender,e) => { if (e.Data != null) Console.Error.WriteLine(e.Data); };
