@@ -2,9 +2,9 @@
 
 Play **Hellboy: The Science of Evil** natively on Windows or Linux with a mouse and keyboard or a controller. This unofficial PC port uses [TGP482’s Xbox360XEXRecomp](https://github.com/TGP482/Xbox360XEXRecomp). Both launchers support the optional prototype chapters **Disposable Army** and **Out of Gas**.
 
-**[Download 0.1.1](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/tag/v0.1.1)** · **[Upgrade from 0.1](docs/INSTALL.md#updating-an-existing-installation)** · **[Installation](docs/INSTALL.md)** · **[Controls](CONTROLS.md)** · **[Release notes](docs/RELEASE_NOTES_0.1.1.md)** · **[Credits](docs/CREDITS.md)**
+**[Download 0.1.2](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/tag/v0.1.2)** · **[Upgrade guide](docs/INSTALL.md#updating-an-existing-installation)** · **[Installation](docs/INSTALL.md)** · **[Controls](CONTROLS.md)** · **[Release notes](docs/RELEASE_NOTES_0.1.2.md)** · **[Credits](docs/CREDITS.md)**
 
-**New in 0.1.1** · Linux now includes **Play Hellboy.sh** for direct play. Windows has a smaller launcher and runs RecompLauncher commands through **Play Hellboy.exe**. Both packages keep setup tools and artwork under `support/`.
+**New in 0.1.2** · Hellboy can jump from a standstill at high frame rates and walk away from steep scenery that could trap him in *Double Trouble*. Linux now recognizes Windows saves with CRLF line endings in their metadata. No save conversion is needed.
 
 [![Hellboy swings the Right Hand of Doom on the forest path in Singing Gates](docs/images/gameplay.png)](docs/images/gameplay.png)
 
@@ -15,15 +15,15 @@ Play **Hellboy: The Science of Evil** natively on Windows or Linux with a mouse 
 
 ## Start playing
 
-| Download 0.1.1 | Setup, DLC and updates | Direct play after setup |
+| Download 0.1.2 | Setup, DLC and updates | Direct play after setup |
 | --- | --- | --- |
-| [Windows x64 · ZIP](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/download/v0.1.1/Hellboy-BPRD-Windows-x86_64.zip) | **Hellboy Launcher.exe** | **Play Hellboy.exe** |
-| [Native Linux x86-64 · tar.gz](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/download/v0.1.1/Hellboy-BPRD-Linux-x64.tar.gz) | **Hellboy.sh** | **Play Hellboy.sh** |
+| [Windows x64 · ZIP](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/download/v0.1.2/Hellboy-BPRD-Windows-x86_64.zip) | **Hellboy Launcher.exe** | **Play Hellboy.exe** |
+| [Native Linux x86-64 · tar.gz](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/download/v0.1.2/Hellboy-BPRD-Linux-x64.tar.gz) | **Hellboy.sh** | **Play Hellboy.sh** |
 
-Windows supports Direct3D 12, Direct3D 11 and Vulkan. Native Linux requires Vulkan 1.3. See [system requirements](docs/INSTALL.md#what-you-need), [SHA-256 checksums](docs/RELEASE_NOTES_0.1.1.md#sha-256-checksums) and [all releases](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases).
+Windows supports Direct3D 12, Direct3D 11 and Vulkan. Native Linux requires Vulkan 1.3. See [system requirements](docs/INSTALL.md#what-you-need), [SHA-256 checksums](docs/RELEASE_NOTES_0.1.2.md#sha-256-checksums) and [all releases](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases).
 
 > [!IMPORTANT]
-> **Already on 0.1?** Download 0.1.1 manually once. [Choose the upgrade steps for your installation](docs/INSTALL.md#updating-an-existing-installation) before copying any files.
+> **Updating an existing game?** Both platforms need to rebuild the game once for 0.1.2. [Follow the steps for your version](docs/INSTALL.md#updating-an-existing-installation) to keep your progress.
 
 1. Extract the entire archive into a writable folder. Keep the launcher and its subfolders together.
 2. Put your ISO in `assets/`. For an extracted disc, use **Game files** to select the folder containing `default.xex`.
@@ -34,19 +34,17 @@ Windows supports Direct3D 12, Direct3D 11 and Vulkan. Native Linux requires Vulk
 | --- | --- |
 | [![Windows launcher](docs/images/launcher.png)](docs/images/launcher.png) | [![Linux launcher](docs/images/launcher-linux.png)](docs/images/launcher-linux.png) |
 
-## Upgrading from 0.1
+## Upgrading to 0.1.2
 
-Close Hellboy and the launcher. Back up your installation and extract 0.1.1 separately. Keep your backup until you have checked your progress.
+Close the game and [back up your profile and settings](docs/INSTALL.md#saves-and-settings). Keep the backup until you’ve checked your progress.
 
 | Current installation | How to upgrade |
 | --- | --- |
-| [Windows with `game/`](docs/INSTALL.md#windows-with-a-game-folder) | Copy only **Hellboy Launcher.exe**, **Play Hellboy.exe**, `recomplauncher.json` and `support/` into your current folder. Merge `support/`. Leave `game/` and `assets/` untouched to avoid a rebuild. |
-| [Windows with `out/build/release/`](docs/INSTALL.md#windows-with-an-out-folder) | Prepare your disc in the new folder, then copy your profile and settings into `game/`. |
-| [Linux](docs/INSTALL.md#linux-from-01) | Copy your disc files, DLC, profile and settings into the new folder. Run `./Hellboy.sh --prepare` there. |
+| [Standalone 0.1.1](docs/INSTALL.md#from-011) | Select **Settings → Check for updates**, install 0.1.2 and let the launcher restart. In **Game files**, use **Build shaders** on Windows or **Refresh → Prepare game** on Linux to rebuild from your installed disc files. |
+| [Standalone 0.1](docs/INSTALL.md#manual-upgrade-from-01) | Download 0.1.2 once and extract it into a new folder. Copy your disc files, optional DLC, profile and settings following the guide for your platform. |
+| [RecompLauncher](docs/INSTALL.md#recomplauncher) | Update through RecompLauncher and run its preparation step before playing. |
 
-For future versions, close the game and choose **Settings → Check for updates**. Confirm the offered update and the launcher downloads the matching package, verifies it, installs it and restarts. RecompLauncher handles updates for installations it manages.
-
-See the [installation guide](docs/INSTALL.md) for supported media, saves and troubleshooting.
+For a manual upgrade, keep the new game executable and compiler together. Copying only the launcher would leave the old movement code in place.
 
 ## Optional chapters
 
@@ -92,7 +90,7 @@ Tests covered two local clients. Public matchmaking, remote invitations and onli
 
 ## Testing and feedback
 
-Shader preparation draws on captures from all 30 campaign mission starts and 10 prototype mission starts. Supported Direct3D 12 devices also prepare known pipelines. New effects and driver changes can still cause brief pauses. See [what we tested for 0.1.1](docs/RELEASE_NOTES_0.1.1.md#what-we-checked).
+Shader preparation draws on captures from all 30 campaign mission starts and 10 prototype mission starts. Supported Direct3D 12 devices also prepare known pipelines. New effects and driver changes can still cause brief pauses. See [what we tested for 0.1.2](docs/RELEASE_NOTES_0.1.2.md#what-we-checked).
 
 [Report an issue](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/issues) with the build version, operating system, GPU, graphics API, frame cap, mission and steps to reproduce. Include a screenshot or short clip if possible. Keep disc files, saves and account data private.
 

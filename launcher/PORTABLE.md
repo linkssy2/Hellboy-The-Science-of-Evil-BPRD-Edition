@@ -29,15 +29,17 @@ On an ultrawide monitor, go to **Options → Graphics → Advanced** and set **A
 
 Close the game and open **Settings → Check for updates** in the standalone launcher. If a newer stable build is available, choose **Install** with the displayed version. The launcher downloads the Windows package, verifies it, installs it and restarts. Follow the preparation prompt if the new version requires a rebuild. RecompLauncher manages its own installations.
 
-### Moving from an earlier Windows 0.1
+### Updating from Windows 0.1.1
 
-Download the 0.1.1 ZIP once. The Windows 0.1 updater cannot install the new artwork files. Close the game and both launchers first.
+Use **Settings → Check for updates** and install 0.1.2. This update changes the game executable and compiler configuration. After restarting, prepare the game again using the installed disc files. Keep your saves in `game/hdd`.
 
-**If you already have a `game` folder**, back up your installation and extract the ZIP separately. For this 0.1 to 0.1.1 upgrade, copy only **Hellboy Launcher.exe**, **Play Hellboy.exe**, `recomplauncher.json` and `support` into the folder that contains your current launcher. Merge `support` and replace matching files. Leave `assets` and `game` untouched. Replacing the unchanged game executable can trigger a rebuild.
+### Moving manually or updating from Windows 0.1
 
-If you already replaced the entire folder contents and see a compiler error, open **Hellboy Launcher.exe → Game files → Build shaders** to prepare the installed game again.
+The Windows 0.1 updater requires a one-time manual download. Close the game and both launchers. Back up the old installation and extract the entire new ZIP separately. Keep the new `game` folder and compiler intact.
 
-**If you have `out/build/release`**, follow these steps.
+**If your previous installation has a `game` folder**, copy your disc files and `dlc-packages` into the new `assets` folder. Leave the old `.hellboy-ready.json` behind. Copy `game/hdd`, `game/settings.toml` and `support/launcher/preferences.ini` to the same locations if present. Run **Install** to prepare the new game code, then verify your progress.
+
+**If your previous installation has `out/build/release`**, follow these steps.
 
 1. Close Hellboy and both launchers. Extract the new ZIP to a separate writable folder. Keep the previous installation as a backup.
 2. Copy your disc files and `dlc-packages` from the old `assets` into the new `assets`. Leave the old `.hellboy-ready.json` behind. You can also select your original ISO during setup.

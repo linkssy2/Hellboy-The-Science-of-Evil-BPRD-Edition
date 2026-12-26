@@ -10,8 +10,8 @@ using System.Text;
 using System.Threading;
 
 [assembly: AssemblyProduct("Hellboy: The Science of Evil — B.P.R.D. Edition")]
-[assembly: AssemblyFileVersion("0.1.1.0")]
-[assembly: AssemblyInformationalVersion("0.1.1")]
+[assembly: AssemblyFileVersion("0.1.2.0")]
+[assembly: AssemblyInformationalVersion("0.1.2")]
 
 namespace HellboyLauncher
 {

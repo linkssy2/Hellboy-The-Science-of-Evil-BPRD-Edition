@@ -196,6 +196,9 @@ int main() {
     assert(!open(file, "Single Player", kCreateNew) && R32(out) == kCreated);
     close();
     std::ofstream(profile / file) << "checkpoint";
+    // A Windows profile copied to Linux must open without rewriting metadata.
+    std::ofstream(info, std::ios::binary) << "Single Player\r\nHELLBOY.SAV\r\n";
+    assert(ReadPackage(profile).display == "Single Player" && FindPackage(saves, file) == profile);
     fs::last_write_time(info, fs::last_write_time(info) - std::chrono::hours(1));
     const auto before = fs::last_write_time(info);
 #ifdef _WIN32

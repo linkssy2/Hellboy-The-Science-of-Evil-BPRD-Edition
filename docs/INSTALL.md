@@ -2,7 +2,7 @@
 
 [Project home](../README.md) · [Downloads](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases) · [Controls](../CONTROLS.md)
 
-**Already playing 0.1?** Go straight to [upgrading your installation](#updating-an-existing-installation).
+**Already playing 0.1.1 or 0.1?** Go straight to [upgrading your installation](#updating-an-existing-installation).
 
 ## What you need
 
@@ -45,38 +45,39 @@ After setup, double-click **Play Hellboy.sh** and choose **Run** if asked. If yo
 
 ## Updating an existing installation
 
-**Upgrading from 0.1 requires one manual download.** The 0.1 updater cannot install the new package layout. Close Hellboy and both launchers, back up the installation, then [download 0.1.1 for your platform](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/tag/v0.1.1). Extract it separately. Keep the backup until you have checked your saves, settings and optional chapters.
+**Version 0.1.2 needs a one-time rebuild on Windows and Linux.** The game executable and compiler configuration have changed. Close Hellboy and [back up your saves and preferences](#saves-and-settings). Keep that backup until you’ve checked your progress.
 
-Choose the instructions that match your **current** installation.
+### From 0.1.1
+
+In the standalone launcher, select **Settings → Check for updates**, confirm the 0.1.2 update and wait for the launcher to restart. If you use [RecompLauncher](#recomplauncher), update and prepare the game there instead.
+
+| Platform | After the standalone launcher restarts |
+| --- | --- |
+| Windows | Open **Game files → Build shaders**. This checks the installed disc files, rebuilds the game code and prepares shaders. If the launcher has already verified your disc and shows **Ready to install**, **Install** also prepares the game. |
+| Linux | Open **Game files**, select **Refresh** and then **Prepare game**. You can also run `./Hellboy.sh --prepare` from the installation folder. |
+
+Allow several minutes for preparation. When **Play** becomes available, load your existing progress. An in-place update keeps your saves, preferences and installed DLC. If you need to switch folders, follow the manual instructions below.
+
+### Manual upgrade from 0.1
+
+The 0.1 launcher requires a manual download. You can go directly to [0.1.2](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases/tag/v0.1.2). Close the game and both launchers, then extract the entire new archive to a separate writable folder. Leave the original installation intact. The same process works for a manual upgrade from 0.1.1.
+
+1. Copy your disc files and `dlc-packages/` from the old `assets/` into the new `assets/`. Keep the new `SETUP.txt`. Leave the old `.hellboy-ready.json` behind. You can also select your original ISO during setup.
+2. Open the new launcher. Complete [Windows setup](#windows-setup) or [Linux setup](#native-linux-setup) through compilation and shader preparation. Close the launcher before playing.
+3. Restore the files for your old layout below. Keep the new executable, compiler and game module. Leave the old `game/cache/` in place in the backup. Create `support/launcher/` in the new folder if needed.
+4. Start the new installation and check your progress and optional chapters. **New Game replaces existing progress.**
 
 ### Windows with a game folder
 
-Use these steps if `game/` and `support/` are already beside **Hellboy Launcher.exe**. This works whether or not you have the Play shortcut.
-
-1. Open the extracted `Hellboy-BPRD-Windows-x86_64` folder. Copy only **Hellboy Launcher.exe**, **Play Hellboy.exe**, `recomplauncher.json` and the **support** folder into your existing installation.
-2. Merge `support/` and replace matching files. Keep your existing `support/launcher/` preferences. **Leave `game/` and `assets/` untouched.** Replacing the game executable can trigger a rebuild even when the contents are identical.
-3. Start **Play Hellboy.exe** from the existing installation. Check your progress before starting a new game.
-
-If you already copied the full ZIP over 0.1 and see a compiler error, open **Hellboy Launcher.exe → Game files → Build shaders** to prepare the installed game again.
+Copy `game/hdd/`, `game/settings.toml` and `support/launcher/preferences.ini` to the same locations in the new installation, if present.
 
 ### Windows with an out folder
 
-Follow these steps if your game executable is in `out/build/release/`.
-
-1. Copy your disc files and `dlc-packages/` from the old `assets/` into the new `assets/`. Keep the new `SETUP.txt` and leave `.hellboy-ready.json` behind. You can also select your original ISO during setup.
-2. Open the new launcher, select **Install**, confirm after verification and wait for setup. Choose **Game files → Verify files**, then close the launcher.
-3. Copy `hdd/` and `settings.toml` from the old `out/build/release/` into the new `game/`. If present, copy `out/launcher/preferences.ini` to `support/launcher/preferences.ini`.
-4. Launch the game from the new folder and check your progress.
+Copy `hdd/` and `settings.toml` from the old `out/build/release/` folder into the new `game/`. If present, copy `out/launcher/preferences.ini` to `support/launcher/preferences.ini`.
 
 ### Linux from 0.1
 
-1. Copy disc files and `dlc-packages/` from the old `assets/` into the new `assets/`. Keep the new `SETUP.txt`. Leave the old `.hellboy-ready.json` behind.
-2. Copy `game/hdd/` and `game/settings.toml` into the same locations in the new folder. If present, copy `out/launcher/linux.json` to `support/launcher/linux.json`. Create `support/launcher/` if needed.
-3. In the new `Hellboy-BPRD-Linux-x64` folder, run `./Hellboy.sh --prepare`. Allow time for local compilation and Vulkan shader preparation. Run **Play Hellboy.sh** and check your progress.
-
-### Future updates
-
-From 0.1.1 onward, choose **Settings → Check for updates** in the standalone launcher. Confirm the offered version to download, verify, install and restart automatically. The launcher stays offline until you request a check. If a new runtime needs preparation, use **Game files** to prepare the installed disc again. RecompLauncher manages its own updates.
+Copy `game/hdd/` and `game/settings.toml` to the same locations. Copy `out/launcher/linux.json` to `support/launcher/linux.json` if present. For a manual move from 0.1.1, the old preferences are already at `support/launcher/linux.json`.
 
 ## Optional chapters
 
@@ -103,12 +104,15 @@ Close the game and launcher before backing up your files. The **Saves** button o
 | Launcher preferences | `support/launcher/preferences.ini` | `support/launcher/linux.json` |
 | Local shader and pipeline caches | `game/cache/` | `game/cache/` |
 
+Linux 0.1.2 recognizes save folders whose metadata uses Windows line endings (CRLF). To bring your own Windows saves to Linux, prepare the game on Linux, close it and back up both profiles. Copy your Windows `game/hdd/` into the Linux installation at the same path. Keep the files as they are. No conversion is needed.
+
 Keep your profile and account files private. When moving to another PC, prepare the game there first and restore your own profile and settings. Build new graphics caches on that PC.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
+| **Play** is unavailable after updating | [Prepare the installed game again](#from-011). On Windows, **Build shaders** also rebuilds outdated game code. |
 | **Install** appears twice | The first click verifies the source. The second starts installation. |
 | Verification fails or the launcher finds several discs | Under **Game files**, choose the matching ISO or extracted folder containing `default.xex`. Select **Refresh**. |
 | The game reports missing or damaged files | Use **Game files → Verify files**. For damaged disc files, select a good source, refresh and choose **Repair**. For missing setup tools, extract the full ZIP again. |

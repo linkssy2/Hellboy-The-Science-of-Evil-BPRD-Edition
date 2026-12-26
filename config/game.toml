@@ -57,6 +57,21 @@ at = 0x8244B574
 call = "HellboyProjection"
 regs = ["r1", "r11", "f12", "f13"]
 
+# The sweep has finished. Keep the floor probe, but don't snap a rising
+# jump back to the floor when a short physics step fits inside its reach.
+[[hook]]
+at = 0x823A08E0
+call = "HellboyJumpAscent"
+regs = ["r1", "r30", "f0"]
+on_true = 0x823A090C
+
+# Retry the normal walking path after a stalled sweep on a steep surface.
+[[hook]]
+at = 0x821671F4
+call = "HellboyResumeWalk"
+regs = ["r31"]
+on_true = 0x821671F8
+
 # Mouse targeting uses the game's normal weapon, ray and HUD. Bypass only
 # the camera's stick sampling and double interpolation while aiming.
 [[hook]]

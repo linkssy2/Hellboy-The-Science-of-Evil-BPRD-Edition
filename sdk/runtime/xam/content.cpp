@@ -109,7 +109,15 @@ Package ReadPackage(const fs::path& folder, bool* current = nullptr) {
     std::ifstream name(has_info ? folder / kContentInfo : LegacyName(folder));
     std::getline(name, p.display);
     std::string file;
+#ifdef _WIN32
     const bool complete = std::getline(name, file) && !file.empty();
+#else
+    // Windows text streams translate CRLF. Accept copied profiles on Linux too.
+    std::getline(name, file);
+    if (p.display.ends_with('\r')) p.display.pop_back();
+    if (file.ends_with('\r')) file.pop_back();
+    const bool complete = name && !file.empty();
+#endif
     if (complete) p.file = file;
     if (current) *current = has_info && complete;
     return p;

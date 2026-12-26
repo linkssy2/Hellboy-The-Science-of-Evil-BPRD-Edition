@@ -20,6 +20,7 @@ call :test prompts -Isrc src/common/prompts.cpp || exit /b 1
 call :test guide -luser32 || exit /b 1
 call :test graphics_options -I"%TOML%/include" -luser32 || exit /b 1
 call :test shadow_resolution || exit /b 1
+call :test jump || exit /b 1
 call :test aspect || exit /b 1
 call :test fps -I"%TOML%/include" -I"%IMGUI%" "%IMGUI%/imgui.cpp" "%IMGUI%/imgui_draw.cpp" "%IMGUI%/imgui_tables.cpp" "%IMGUI%/imgui_widgets.cpp" -luser32 -limm32 || exit /b 1
 call :test xam_banner src/common/banner.cpp sdk/runtime/gpu/xenos_format.cpp -lgdi32 -luser32 || exit /b 1
