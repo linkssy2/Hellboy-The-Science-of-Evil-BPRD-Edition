@@ -17,6 +17,12 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 PACKAGED = HERE.name == "payload" and HERE.parent.name == "support"
 ROOT = HERE.parents[1] if PACKAGED else HERE.parent
+if PACKAGED and sys.platform == "linux" and os.environ.get("HELLBOY_APPIMAGE") == "1":
+    # AppImage payloads are read-only. AppRun resolves the manager or standalone data folder.
+    data = Path(os.environ.get("HELLBOY_DATA", ""))
+    if not data.is_absolute():
+        raise ValueError("Start the Hellboy AppImage to select a writable data folder.")
+    ROOT = data.resolve()
 ASSETS = ROOT / "assets"
 BUILD = ROOT / ("game" if PACKAGED else "out/build/release")
 sys.path[:0] = [str(HERE), str((HERE if PACKAGED else ROOT) / "tools")]
@@ -47,7 +53,7 @@ def manifest():
     # Normalize the checkout's line endings. The disc list excludes console system updates.
     raw = raw.replace(b"\r\n", b"\n")
     if hashlib.sha256(raw).hexdigest() != "358601d2f62572df9535c85f843c243eb0a60e923aed42cfd068c7acd764da67":
-        raise ValueError(f"Restore the original {(HERE / 'files.sha256').relative_to(ROOT)} before installing.")
+        raise ValueError(f"Restore the original {HERE / 'files.sha256'} before installing.")
     files = {}
     for line in raw.decode("ascii").splitlines():
         digest, size, name = line.split(" ", 2)
@@ -318,6 +324,10 @@ def publish(stage, needed):
             raise
 
 
+class WrongGame(ValueError):
+    """The supplied base disc failed verification."""
+
+
 def install(args, files, progress):
     local(ASSETS).mkdir(exist_ok=True)
     needed = missing(files, args.action == "repair", progress)
@@ -329,7 +339,12 @@ def install(args, files, progress):
                 source, status = detect("game", None, files, progress)
                 if not source:
                     raise ValueError(status)
-            disc(source, files, progress, stage, needed)
+            try:
+                disc(source, files, progress, stage, needed)
+            except (ValueError, EOFError, struct.error) as exc:
+                if not args.game or source == ASSETS:
+                    raise
+                raise WrongGame(str(exc) or "Choose a complete Hellboy disc.") from exc
         progress(78, "Publishing verified files")
         if needed:
             local(ASSETS / READY).unlink(missing_ok=True)
@@ -428,6 +443,7 @@ def main():
     parser.add_argument("--gas")
     parser.add_argument("--cancel-file", type=Path)
     args = parser.parse_args()
+    managed = args.action == "prepare" and os.environ.get("RECOMPLAUNCHER") == "1"
     last = None
 
     def progress(percent, message):
@@ -437,7 +453,8 @@ def main():
         if last:
             percent = max(last[0], percent)
         if last != (percent, message):
-            print(f"PROGRESS {percent} {message}", flush=True)
+            prefix = f"progress {percent / 100:g}" if managed else f"PROGRESS {percent}"
+            print(f"{prefix} {message}", flush=True)
             last = percent, message
 
     try:
@@ -460,6 +477,9 @@ def main():
     except InterruptedError:
         print("Cancelled. Verified files are available for retry.")
         return 2
+    except WrongGame as error:
+        print(f"wrong-input game {error}" if managed else str(error))
+        return 1
     except ERRORS as error:
         print(str(error))
         return 1

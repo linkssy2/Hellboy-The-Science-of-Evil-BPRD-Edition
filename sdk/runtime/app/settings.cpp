@@ -174,7 +174,11 @@ void Load() {
     Settings& s = Get();
     toml::table t;
     try {
+#ifdef _WIN32
+        t = toml::parse_file(File().native());
+#else
         t = toml::parse_file(File().string());
+#endif
     } catch (...) {
         return;
     }
@@ -275,7 +279,11 @@ bool Save(std::string* error, bool keep_renderer) {
 #endif
     try {
         toml::table contents;
+#ifdef _WIN32
+        if (std::filesystem::exists(file)) contents = toml::parse_file(file.native());
+#else
         if (std::filesystem::exists(file)) contents = toml::parse_file(file.string());
+#endif
         // Preserve unknown settings, including future title-owned fields.
         auto merge = [](auto&& self, toml::table& into, const toml::table& from) -> void {
             for (auto&& [key, value] : from) {

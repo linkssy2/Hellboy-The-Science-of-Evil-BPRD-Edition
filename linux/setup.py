@@ -160,6 +160,12 @@ def main(argv=None):
     except (InterruptedError, KeyboardInterrupt):
         print("Cancelled. Verified files are available for retry.", file=sys.stderr)
         return 2
+    except backend.WrongGame as exc:
+        if managed:
+            print(f"wrong-input game {exc}")
+        else:
+            print(str(exc), file=sys.stderr)
+        return 1
     except backend.ERRORS as exc:
         print(str(exc), file=sys.stderr)
         return 1

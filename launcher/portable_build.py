@@ -70,7 +70,9 @@ def ensure(build, image, image_hash, recipe, progress, prepare):
                 raise ValueError(f"{label} failed ({result.returncode}). See logs/compile.log.")
 
         progress(78, "Translating Hellboy from the verified disc")
-        run("XEXRecomp", [kit / "xex_recomp.exe", kit / "config/game.toml", image, work])
+        # The translator takes narrow arguments. Keep the Unicode installation prefix in cwd.
+        run("XEXRecomp", [kit / "xex_recomp.exe", os.path.relpath(kit / "config/game.toml", work),
+                          os.path.relpath(image, work), "."])
         if (image_hash not in (work / "image_sha1.cpp").read_text("ascii")
                 or b"PPCEntryPoint = 0x8254B078u;" not in (work / "ppc_func_mapping.cpp").read_bytes()):
             raise ValueError("Unexpected translation. Check the Windows release and disc.")

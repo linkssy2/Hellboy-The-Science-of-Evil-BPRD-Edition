@@ -29,17 +29,12 @@
     }
   ],
   "start": {
-    "program": [
-      "Play Hellboy.exe"
-    ],
-    "args": [
-      "launch"
-    ]
+    "program": ["Play Hellboy.exe", "Hellboy-BPRD-0.1.4-Linux-x86_64.AppImage", "support/payload/recomplauncher.sh"],
+    "args": ["launch"],
+    "opens": "game"
   },
   "prepare": {
-    "program": [
-      "Play Hellboy.exe"
-    ],
+    "program": ["Play Hellboy.exe", "Hellboy-BPRD-0.1.4-Linux-x86_64.AppImage", "support/payload/recomplauncher.sh"],
     "args": [
       "prepare",
       "--game={input:game}"
@@ -57,7 +52,7 @@
   "folders": {
     "game": [
       {
-        "path": "{install}/assets"
+        "path": "{install}/assets", "if": "{install}/assets/default.xex"
       }
     ],
     "logs": [
@@ -66,6 +61,54 @@
       }
     ]
   },
+  "config": [
+    {
+      "id": "main",
+      "format": "toml",
+      "file": [{ "path": "{install}/out/build/release/settings.toml" }]
+    }
+  ],
+  "settings": [
+    {
+      "id": "fps_cap",
+      "group": "Graphics",
+      "label": "Frame limit",
+      "defaults": { "fps_cap": "60" },
+      "choices": [
+        { "label": "Display refresh rate", "set": { "fps_cap": "1" } },
+        { "label": "30 FPS", "set": { "fps_cap": "30" } },
+        { "label": "60 FPS", "set": { "fps_cap": "60" } },
+        { "label": "90 FPS", "set": { "fps_cap": "90" } },
+        { "label": "120 FPS", "set": { "fps_cap": "120" } },
+        { "label": "144 FPS", "set": { "fps_cap": "144" } },
+        { "label": "165 FPS", "set": { "fps_cap": "165" } },
+        { "label": "240 FPS", "set": { "fps_cap": "240" } },
+        { "label": "Unlimited", "set": { "fps_cap": "0" } }
+      ]
+    },
+    {
+      "id": "vsync",
+      "group": "Graphics",
+      "label": "V-Sync",
+      "defaults": { "vsync": "true" },
+      "choices": [
+        { "label": "Off", "set": { "vsync": "false" } },
+        { "label": "On", "set": { "vsync": "true" } }
+      ]
+    },
+    {
+      "id": "msaa",
+      "group": "Graphics",
+      "label": "MSAA",
+      "defaults": { "msaa": "0" },
+      "choices": [
+        { "label": "Off", "set": { "msaa": "0" } },
+        { "label": "2x", "set": { "msaa": "2" } },
+        { "label": "4x", "set": { "msaa": "4" } },
+        { "label": "8x", "set": { "msaa": "8" } }
+      ]
+    }
+  ],
   "saves": [
     "{install}/out/build/release/hdd/hdd/Content/E000000000000001/4B4E07D3/00000001",
     "{install}/out/build/release/hdd/profile.bin",

@@ -71,4 +71,6 @@ python3 -B linux/test_setup.py
 python3 -B launcher/test_updates.py
 ```
 
-The build stages `Hellboy` and `compiler/xex_recomp` in `out/build/linux-native/`. For release packaging, `tools/package_linux.py` also expects the default dependency directories, the launcher icon from `tools/build_launcher.ps1`, PyGObject with SVG support, `patchelf` and the specific Ubuntu libraries and license files listed in the script. Run it with `python3 -B tools/package_linux.py` on the build machine. Extract the resulting archive and use [the Linux launcher](../linux/README.md) to prepare your disc locally.
+The build stages `Hellboy` and `compiler/xex_recomp` in `out/build/linux-native/`. Packaging requires the default dependency directories, the icon from `tools/build_launcher.ps1`, PyGObject with SVG support, `patchelf`, `mksquashfs` with Zstandard support and the Ubuntu libraries and license files listed in `tools/package_linux.py`.
+
+Put `runtime-x86_64` and `appimage-license.txt` from the pinned AppImage type2-runtime revision `fedfad51acc2860b2916a1eef32ba4a500ff31ef` in `out/appimage-deps/`. The packager checks both SHA-256 values. Run `python3 -B tools/package_linux.py` with a fresh destination. Follow the [Linux guide](../linux/README.md) to prepare the game from your own disc.

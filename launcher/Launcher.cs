@@ -297,12 +297,13 @@ namespace HellboyLauncher
                         info.Text = result.Length > 0 ? result : "Unable to check for updates.";
                         return;
                     }
-                    string tag = result.Substring(7);
+                    string[] fields = result.Substring(7).Split('|');
+                    string tag = fields[0];
                     if (!System.Text.RegularExpressions.Regex.IsMatch(tag,
                         @"\Av?(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){1,2}\z"))
                         throw new InvalidDataException("Invalid update version. Check again.");
                     updateTag = tag;
-                    info.Text = "An update is available. Installing it will restart the launcher.";
+                    info.Text = (fields.Length > 1 ? fields[1] + " " : "") + "An update is available. Installing it will restart the launcher.";
                     return;
                 }
 

@@ -29,13 +29,13 @@ The launcher stores its own preferences in `out/launcher/preferences.ini`. It pa
 
 **Diagnostics for the next game** writes `out/build/release/logs/hellboy.log` for one launch. Use **Logs** for the log folder. Keep profile and Guide data private.
 
-The standalone launcher stays offline at startup. Close the game and use **Settings → Check for updates** to query stable releases from the project's GitHub repository. In the portable package, select the offered version to download, verify and install it. The launcher restarts automatically. RecompLauncher manages updates for installations it owns. The original 0.1 package needs a one-time [manual update](PORTABLE.md#updates).
+The standalone launcher stays offline at startup. Close the game and use **Settings → Check for updates** to check GitHub and GitLab for the newest stable package. Either host can supply updates independently. In the portable package, select the offered version to download, verify and install it. The launcher restarts automatically. RecompLauncher manages updates for installations it owns. Versions through 0.1.2 need a one-time [manual update](PORTABLE.md#updates).
 
 **Saves** opens the game's save folder in File Explorer. Close Hellboy before manually copying or replacing a save.
 
 ## RecompLauncher
 
-The root `recomplauncher.json` takes one input, the base disc. Close the standalone launcher first. **Play Hellboy.exe** accepts `prepare --game=PATH` and `launch` without opening another menu. The first command writes progress and checks the setup receipt. The second loads the saved Skip intro preference, waits for the game and returns its exit code. Without arguments, the shortcut plays directly or opens setup if needed. Add optional chapters separately using the standalone DLC tab. Backup paths exclude the Guide account directory.
+The root `recomplauncher.json` takes one input, the base disc. Close the standalone launcher first. **Play Hellboy.exe** accepts `prepare --game=PATH` and `launch` without opening another menu. The first command writes progress and checks the setup receipt. The second loads the saved Skip intro preference, waits for the game and returns its exit code. Without arguments, the shortcut plays directly or opens setup if needed. Add optional chapters separately using the standalone DLC tab. Linux routes the same commands through the AppImage and its unpacked `AppRun` entry point. RecompLauncher can edit the frame limit, V-Sync and MSAA in the game's `settings.toml`. Backups cover the default campaign folder, profile, achievements and settings. The Guide account directory is excluded.
 
 ## Local checks
 

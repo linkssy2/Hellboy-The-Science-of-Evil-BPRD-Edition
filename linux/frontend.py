@@ -13,6 +13,8 @@ import threading
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import setup
+if os.environ.get('HELLBOY_APPIMAGE') == '1':
+    sys.path.insert(1, str(HERE.parents[1]))
 from setup import ROOT, GAME, ASSETS, local, backend, LOCK
 
 PREFS = LOCK.parent / "linux.json"
@@ -30,7 +32,7 @@ def launch(diagnostics=False, *, setup_if_needed=False):
         if not setup.ready():
             if setup_if_needed:
                 return None
-            raise ValueError("Prepare game files first with ./Hellboy.sh --prepare")
+            raise ValueError("Prepare game files first with the Hellboy launcher or --prepare.")
         env = os.environ.copy()
         if setup.read_json(PREFS).get("skip_intro") is True:
             env["XEX_SKIP_INTRO"] = "1"
@@ -168,7 +170,7 @@ def gui():
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk, Gdk, GLib, GdkPixbuf, Pango
     if not Gtk.init_check()[0]:
-        raise ValueError("A Linux desktop is required for the launcher. Use ./Hellboy.sh --help for terminal setup.")
+        raise ValueError("A Linux desktop is required for the launcher. Use --help for terminal setup.")
     css = Gtk.CssProvider()
     css.load_from_data(CSS)
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
@@ -314,12 +316,44 @@ def gui():
             show("home", f"Hellboy exited with code {code}. See game/logs." if code else "")
         perform("Hellboy running", lambda progress: child.wait(), returned)
 
+    def open_release(url):
+        try:
+            Gtk.show_uri_on_window(window, url, Gdk.CURRENT_TIME)
+        except GLib.Error as exc:
+            message(f"{exc} Open this link manually: {url}")
+
+    def change_location(reset=False):
+        import appimage
+        try:
+            if reset:
+                appimage.preference().unlink(missing_ok=True)
+            elif not appimage.pick(window, Gtk):
+                return
+            env = os.environ.copy()
+            env.pop("HELLBOY_DATA", None)
+            entry = str(appimage.IMAGE / "AppRun")
+            os.execve(entry, [entry], env)
+        except backend.ERRORS as error:
+            message(str(error))
+
+    def install_folder():
+        if not os.environ.get("HELLBOY_APPIMAGE"):
+            return
+        label(str(ROOT))
+        if os.environ.get("HELLBOY_LOCATION_LOCKED") != "1":
+            group = row()
+            button("Install folder", change_location, group)
+            button("Reset to default", lambda: change_location(True), group)
+
     def update():
         nonlocal pending
+        if pending and pending.startswith("https://"):
+            open_release(pending)
+            return
         if pending:
             script, args, title = "install_update.py", ["--install", pending], "Downloading update"
         else:
-            script, args, title = "check_updates.py", [], "Checking GitHub releases"
+            script, args, title = "check_updates.py", [], "Checking GitHub and GitLab"
         def complete(reply):
             nonlocal pending
             if reply == "restart" and pending:
@@ -329,8 +363,18 @@ def gui():
                 except OSError as exc:
                     message(f"Update installed. Restart Hellboy.sh manually. {exc}")
                 return
-            pending = reply.removeprefix("update|") if reply.startswith("update|") else None
-            show("settings", f"{pending} available. Install update to download and restart." if pending else reply)
+            if os.environ.get("HELLBOY_APPIMAGE") == "1":
+                note, marker, url = reply.rpartition(" manually from ")
+                if marker and url.startswith(("https://github.com/", "https://gitlab.com/")):
+                    pending = url
+                    show("settings", note + " from the release page. Verify it and replace the AppImage.")
+                else:
+                    show("settings", reply)
+                return
+            fields = reply.split("|", 2)
+            pending = fields[1] if reply.startswith("update|") else None
+            note = fields[2] + " " if len(fields) == 3 else ""
+            show("settings", f"{note}{pending} available. Install update to download and restart." if pending else reply)
         perform(title, lambda progress: run(backend.HERE / script, args, progress), complete)
 
     def choose(role, folder=False):
@@ -411,6 +455,7 @@ def gui():
             info = info or ("Ready to play" if ready else "Choose Install to verify your disc and prepare Hellboy.")
         elif page == "settings":
             label("LAUNCHER SETTINGS", "heading")
+            install_folder()
             toggle("reduce_motion", "Reduce motion")
             toggle("minimize", "Minimize on play", True)
             toggle("skip_intro", "Skip intro")
@@ -420,10 +465,12 @@ def gui():
             button("Logs", lambda: open_folder(GAME / "logs"), group)
             button("Open folder", lambda: open_folder(ROOT), group)
             if os.environ.get("RECOMPLAUNCHER") != "1":
-                button("Install update" if pending else "Check for updates", update)
+                action_name = "Open release page" if pending and pending.startswith("https://") else "Install update"
+                button(action_name if pending else "Check for updates", update)
             info = info or "Change controls, video and audio in the game’s Options menu."
         elif page == "files":
             label("GAME FILES", "heading")
+            install_folder()
             source = verified.get("game", (None,))[0]
             label(str(source or (ASSETS if ready else "Choose the Hellboy ISO or a complete extracted disc folder.")))
             group = row()
@@ -518,10 +565,10 @@ def main(argv):
         if argv == ["--check-updates"]:
             return subprocess.call([sys.executable, "-I", "-B", backend.HERE / "check_updates.py"])
         if argv in (["-h"], ["--help"]):
-            print("Run ./Hellboy.sh to open the launcher, --play to play, or --check-updates to check GitHub.")
+            print("Run Hellboy without arguments to open the launcher, --play to play, or --check-updates to check GitHub and GitLab.")
         return setup.main(argv)
     except ImportError as exc:
-        print(f"Install Python 3 with PyGObject and GTK 3 or use ./Hellboy.sh --help. {exc}", file=sys.stderr)
+        print(f"Install Python 3 with PyGObject and GTK 3 or use --help. {exc}", file=sys.stderr)
     except backend.ERRORS as exc:
         print(str(exc), file=sys.stderr)
     return 1

@@ -122,8 +122,12 @@ def package(target, python, redist):
                 if name == "recomplauncher.json":
                     data = data.replace(b"{install}/out/build/release/", b"{install}/game/")
                     manager = json.loads(data)
-                    if (b"{install}/out/" in data or "{install}/game/Hellboy.exe" not in manager["prepare"]["done"]
-                            or any(manager[key]["program"] != ["Play Hellboy.exe"] for key in ("start", "prepare"))):
+                    version = release_info(ROOT / "launcher/release.json")[1]
+                    programs = ["Play Hellboy.exe", f"Hellboy-BPRD-{version}-Linux-x86_64.AppImage",
+                                "support/payload/recomplauncher.sh"]
+                    if ("repo" in manager or b"{install}/out/" in data
+                            or "{install}/game/Hellboy.exe" not in manager["prepare"]["done"]
+                            or any(manager[key]["program"] != programs for key in ("start", "prepare"))):
                         raise ValueError("Unexpected RecompLauncher layout.")
                 if name in ("Hellboy Launcher.exe", "Play Hellboy.exe"):
                     if (r"support\payload".encode("utf-16-le") not in data
@@ -163,7 +167,7 @@ def package(target, python, redist):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "out/portable" / (NAME + ".zip"))
-    parser.add_argument("--python-dir", type=Path, default=ROOT / "out/launcher/python")
+    parser.add_argument("--python-dir", type=Path, default=ROOT.parent / "Bodycount/out/launcher/python")
     parser.add_argument("--redist", type=Path, default=VC / "14.44.35112/x64/Microsoft.VC143.CRT")
     args = parser.parse_args()
     package(args.output.resolve(), args.python_dir.resolve(), args.redist.resolve())

@@ -52,12 +52,24 @@ def verify(path):
                                     "DLLs/_ctypes.pyd", "Lib/zipfile/__init__.py", "Lib/concurrent/futures/thread.py")} <= files
         assert {PYTHON + "DLLs/" + name for name in PY_MODULES} <= files
         repo, version, _ = parse_release(z.read(prefix + PAYLOAD + "release.json").decode())
-        assert repo == "linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition"
+        assert (repo, version) == parse_release((ROOT / "launcher/release.json").read_text("utf-8"))[:2]
         raw = z.read(prefix + "recomplauncher.json")
         assert b"{install}/out/" not in raw
         manager = json.loads(raw)
-        assert manager["start"]["program"] == manager["prepare"]["program"] == ["Play Hellboy.exe"]
-        assert manager["start"]["args"] == ["launch"]
+        assert "repo" not in manager
+        appimage = f"Hellboy-BPRD-{version}-Linux-x86_64.AppImage"
+        assert manager["start"]["program"] == manager["prepare"]["program"] == [
+            "Play Hellboy.exe", appimage, "support/payload/recomplauncher.sh"]
+        assert manager["start"]["args"] == ["launch"] and manager["start"]["opens"] == "game"
+        assert manager["folders"]["game"] == [{"path": "{install}/assets", "if": "{install}/assets/default.xex"}]
+        assert manager["config"][0]["file"] == [{"path": "{install}/game/settings.toml"}]
+        linux = json.loads((ROOT / "linux/recomplauncher.json").read_bytes())
+        assert manager["settings"] == linux["settings"]
+        assert manager["saves"] == [path.replace("{data}/", "{install}/") for path in linux["saves"]]
+        assert manager["saves"] == ["{install}/game/" + path for path in (
+            "hdd/hdd/Content/E000000000000001/4B4E07D3/00000001", "hdd/profile.bin",
+            "hdd/achievements.bin", "settings.toml")]
+        assert [row["id"] for row in manager["settings"]] == ["fps_cap", "vsync", "msaa"]
         assert manager["prepare"]["args"] == ["prepare", "--game={input:game}"]
         assert len(manager["inputs"]) == 1 and manager["inputs"][0]["role"] == "game"
         assert {"{install}/game/Hellboy.exe", "{install}/game/Hellboy.dll",
@@ -92,6 +104,13 @@ def verify(path):
                                 "import ssl, http.client, hashlib, ctypes, zipfile, zlib; "
                                 "ssl.create_default_context(); print('PASS embedded HTTPS', ssl.OPENSSL_VERSION)"],
                                cwd=tmp, env=env, check=True)
+                managed = dict(env, RECOMPLAUNCHER="1")
+                for command, args, code in (("check_updates.py", [], 0),
+                                            ("install_update.py", ["--install", version], 1)):
+                    run = subprocess.run([root / PYTHON / "python.exe", "-I", "-B", root / PAYLOAD / command, *args],
+                                         cwd=tmp, env=managed, capture_output=True, encoding="utf-8", timeout=15)
+                    assert run.returncode == code and "RecompLauncher manages" in run.stdout + run.stderr, run
+                print("PASS managed mode prevents standalone update discovery and installation")
                 for exe in (manager["start"]["program"][0], "Hellboy Launcher.exe"):
                     def reject(*args):
                         run = subprocess.run([root / exe, *args], cwd=tmp, env=env, capture_output=True,
@@ -104,7 +123,8 @@ def verify(path):
                     invalid.write_bytes(b"invalid")
                     args = [a.replace("{input:game}", str(invalid)) for a in manager["prepare"]["args"]]
                     report = reject(*args).stdout
-                    assert report.startswith("PROGRESS 0 ") and "PROGRESS 100 " not in report, report
+                    assert report.startswith("progress 0 ") and "progress 1 " not in report, report
+                    assert report.splitlines()[-1].startswith("wrong-input game "), report
                     assert not (root / "assets/.hellboy-ready.json").exists()
                 print("PASS manager and legacy entry reject invalid inputs without opening the UI")
         print("PASS updater", repo, version)

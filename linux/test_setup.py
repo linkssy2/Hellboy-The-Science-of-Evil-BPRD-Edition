@@ -74,6 +74,86 @@ class LinuxSetup(unittest.TestCase):
             self.assertEqual(target.read_bytes(), b"keep")
 
 
+class InstallFolder(unittest.TestCase):
+    def test_removable_drive_and_overrides(self):
+        import appimage
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"HOME": tmp, "XDG_CONFIG_HOME": "",
+                "XDG_DATA_HOME": "", "HELLBOY_DATA": "", "RECOMPLAUNCHER_DATA": ""}):
+            base = Path(tmp)
+            self.assertEqual(appimage.target(), base / ".local/share/Hellboy-BPRD")
+            card = base / "SD cartão" / appimage.TITLE
+            appimage.choose(card)
+            self.assertEqual(appimage.target(), card)
+            marker = card / appimage.MARKER
+            marker.rename(card / "saved")
+            with self.assertRaisesRegex(ValueError, "missing"):
+                appimage.target()
+            self.assertFalse(marker.exists())
+            marker.write_text("0" * 32)
+            with self.assertRaisesRegex(ValueError, "missing"):
+                appimage.target()
+            (card / "saved").replace(marker)
+            self.assertEqual(appimage.target(), card)
+            with patch.object(appimage, "probe", side_effect=ValueError("noexec")):
+                with self.assertRaisesRegex(ValueError, "noexec"):
+                    appimage.choose(base / "other")
+            self.assertEqual(appimage.target(), card)
+            os.environ["HELLBOY_DATA"] = str(base / "explicit")
+            self.assertEqual(appimage.target(), base / "explicit")
+            os.environ["RECOMPLAUNCHER_DATA"] = str(base / "managed")
+            self.assertEqual(appimage.target(), base / "managed")
+            os.environ["RECOMPLAUNCHER_DATA"] = "relative"
+            with self.assertRaisesRegex(ValueError, "absolute"):
+                appimage.target()
+            os.environ["HELLBOY_DATA"] = os.environ["RECOMPLAUNCHER_DATA"] = ""
+            appimage.preference().unlink()
+            self.assertEqual(appimage.target(), base / ".local/share/Hellboy-BPRD")
+            self.assertTrue(marker.exists())
+
+
+def check_appimage(image):
+    with TemporaryDirectory() as tmp:
+        parent = Path(tmp)
+        subprocess.run([image, "--appimage-extract"], cwd=parent, check=True, stdout=subprocess.DEVNULL)
+        app = parent / "squashfs-root"
+        files, _ = install_update.inventory(app)
+        assert all(install_update.digest(app / path) == sha for path, sha in files.items())
+        assert all(os.access(app / path, os.X_OK) for path in install_update.PROGRAMS | {"AppRun"})
+        profile = json.loads((app / "recomplauncher.json").read_bytes())
+        assert profile == json.loads(Path(__file__).with_name("recomplauncher.json").read_bytes())
+        assert "repo" not in profile and "{install}" not in json.dumps(profile)
+        for action in ("prepare", "start"):
+            assert profile[action]["program"] == [image.name, "Play Hellboy.exe", "support/payload/recomplauncher.sh"]
+        assert profile["start"]["opens"] == "game" and profile["prepare"]["keeps_copy"]
+        assert profile["config"][0]["file"][0]["path"] == "{data}/game/settings.toml"
+        assert [setting["id"] for setting in profile["settings"]] == ["fps_cap", "vsync", "msaa"]
+        assert profile["saves"] == ["{data}/game/" + path for path in (
+            "hdd/hdd/Content/E000000000000001/4B4E07D3/00000001", "hdd/profile.bin",
+            "hdd/achievements.bin", "settings.toml")]
+        forbidden = {"cache", "hdd", "logs", "saves", "settings.toml", "Hellboy.so", ".hellboy-ready.json"}
+        for path in app.rglob("*"):
+            assert path.name not in forbidden and path.suffix.casefold() not in (
+                ".exe", ".dll", ".xex", ".rkv", ".iso", ".zip", ".bik"), path
+        data = parent / "Managed Linux Å"
+        env = dict(os.environ, HOME=tmp, APPDIR=str(app), RECOMPLAUNCHER="1",
+                   RECOMPLAUNCHER_DATA=str(data), HELLBOY_DATA=str(parent / "ignored"))
+        env.pop("APPIMAGE", None)
+        wrong = parent / "wrong.iso"
+        wrong.write_bytes(b"invalid")
+        for program in (app / "AppRun", app / "support/payload/recomplauncher.sh"):
+            args = [arg.replace("{input:game}", str(wrong)) for arg in profile["prepare"]["args"]]
+            result = subprocess.run([program, *args], cwd=tmp, env=env, capture_output=True, text=True, timeout=30)
+            assert result.returncode == 1 and result.stdout.startswith("progress 0 "), result
+            assert result.stdout.count("wrong-input game ") == 1, result
+            result = subprocess.run([program, *profile["start"]["args"]], cwd=tmp, env=env,
+                                    capture_output=True, text=True, timeout=30)
+            assert result.returncode == 1 and "Prepare game files" in result.stderr, result
+        assert (data / "game/Hellboy").is_file() and not (parent / "ignored").exists()
+        assert not (data / "game/Hellboy.so").exists() and not (data / "assets/.hellboy-ready.json").exists()
+        assert not (app / "support/launcher").exists()
+        print("PASS Linux AppImage inventory, clean setup guards, manager path and save slots")
+
+
 def check_archive(archive, expected_release=None):
     # Use the same parser and inventory checks as an installed launcher.
     with TemporaryDirectory() as tmp:
@@ -85,7 +165,11 @@ def check_archive(archive, expected_release=None):
         assert {p.name for p in (root / "support").iterdir()} == {"licenses", "payload", "SHA256SUMS", "Read me.md"}
         manager = json.loads((root / "recomplauncher.json").read_bytes())
         for key in ("prepare", "start"):
-            assert manager[key]["program"] == ["support/payload/recomplauncher.sh"]
+            assert manager[key]["program"] == ["Play Hellboy.exe", "support/payload/recomplauncher.sh"]
+        assert manager["start"]["args"] == ["launch"] and manager["start"]["opens"] == "game"
+        assert manager["config"][0]["file"] == [{"path": "{install}/game/settings.toml"}]
+        assert manager["folders"]["game"][0]["if"] == "{install}/assets/default.xex"
+        assert [row["id"] for row in manager["settings"]] == ["fps_cap", "vsync", "msaa"]
         for name in install_update.PROGRAMS:
             assert (root / name).stat().st_mode & 0o111, name
             if name.endswith(".sh"):
@@ -100,6 +184,16 @@ def check_archive(archive, expected_release=None):
             assert path.suffix.casefold() not in (".exe", ".dll", ".xex", ".rkv", ".iso", ".zip", ".bik"), path
         for command in (["./Hellboy.sh", "--play"], ["./Hellboy.sh", "--prepare"]):
             assert subprocess.run(command, cwd=root).returncode == 1
+        helper = root / manager["start"]["program"][1]
+        invalid = Path(tmp) / "Wrong disc.iso"
+        invalid.write_bytes(b"invalid")
+        args = [arg.replace("{input:game}", str(invalid)) for arg in manager["prepare"]["args"]]
+        result = subprocess.run([helper, *args], cwd=tmp, capture_output=True, text=True, timeout=15)
+        assert result.returncode == 1 and result.stdout.startswith("progress 0 "), result
+        assert result.stdout.splitlines()[-1].startswith("wrong-input game "), result
+        result = subprocess.run([helper, *manager["start"]["args"]], cwd=tmp,
+                                capture_output=True, text=True, timeout=15)
+        assert result.returncode == 1 and "Prepare game files" in result.stderr, result
         # A file manager can start a script from an unrelated directory.
         env = dict(os.environ, GDK_BACKEND="x11", DISPLAY="", WAYLAND_DISPLAY="")
         result = subprocess.run([root / "Play Hellboy.sh"], cwd=tmp, env=env, timeout=15,
@@ -114,6 +208,8 @@ def check_archive(archive, expected_release=None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 2 and sys.argv[1].endswith(".tar.gz"):
+    if len(sys.argv) == 2 and sys.argv[1].endswith(".AppImage"):
+        check_appimage(Path(sys.argv.pop()).absolute())
+    elif len(sys.argv) == 2 and sys.argv[1].endswith(".tar.gz"):
         check_archive(Path(sys.argv.pop()))
     unittest.main()

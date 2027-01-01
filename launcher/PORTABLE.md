@@ -27,11 +27,16 @@ On an ultrawide monitor, go to **Options → Graphics → Advanced** and set **A
 
 ## Updates
 
-Close the game and open **Settings → Check for updates** in the standalone launcher. If a newer stable build is available, choose **Install** with the displayed version. The launcher downloads the Windows package, verifies it, installs it and restarts. Follow the preparation prompt if the new version requires a rebuild. RecompLauncher manages its own installations.
+Close the game and open **Settings → Check for updates** in the standalone launcher. The launcher checks GitHub and GitLab. If a download stops, it can retry an identical verified copy from the other service. If a newer stable build is available, choose **Install** with the displayed version. The launcher downloads the Windows package, verifies it, installs it and restarts. Follow the preparation prompt if the new version requires a rebuild. RecompLauncher manages its own installations.
 
-### Updating from Windows 0.1.1
+### Updating to 0.1.4
 
-Use **Settings → Check for updates** and install 0.1.2. This update changes the game executable and compiler configuration. After restarting, prepare the game again using the installed disc files. Keep your saves in `game/hdd`.
+Close Hellboy and back up your installation. If RecompLauncher manages your copy, make a save backup and update through RecompLauncher.
+
+- **From 0.1.3** use **Settings → Check for updates** when GitLab has the release. If that service is unavailable, use the manual steps below.
+- **From 0.1.2 or 0.1.1** use a one-time manual upgrade. These launchers expect the older GitHub repository identity and may reject the new package. Close the launcher and download one Windows ZIP from [GitHub](https://github.com/linkssy2/Hellboy-The-Science-of-Evil-BPRD-Edition/releases) or [GitLab](https://gitlab.com/linkssy4/hellboy-the-science-of-evil-bprd-edition/-/releases). Verify its SHA-256 against the release checksums. Merge the extracted folder into your installation, replacing matching files. Keep `assets`, `game/hdd`, `game/settings.toml` and `support/launcher/preferences.ini`.
+- **From 0.1.1** also select **Game files → Build shaders** after updating.
+- **From 0.1** use a separate installation as described below.
 
 ### Moving manually or updating from Windows 0.1
 

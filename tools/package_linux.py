@@ -1,16 +1,13 @@
 """Package the native Linux host and compiler without a game module, disc, DLC or caches."""
 import argparse
 import gi
-import gzip
 import hashlib
-import io
 import json
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
-import tarfile
 from tempfile import TemporaryDirectory
 
 gi.require_version("GdkPixbuf", "2.0")
@@ -18,10 +15,11 @@ from gi.repository import GdkPixbuf
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "launcher"))
-from check_updates import PACKAGE, release_info
+from check_updates import release_info
 from install_update import owned, PAYLOAD, PROGRAMS, REQUIRED, SUMS
 
-NAME = PACKAGE.removesuffix(".tar.gz")
+VERSION = release_info(ROOT / "launcher/release.json")[1].removeprefix("v")
+NAME = f"Hellboy-BPRD-{VERSION}-Linux-x86_64.AppImage"
 BUILD = ROOT / "out/build/linux-native"
 DEPS = ROOT / ".deps/native-linux"
 LIB = Path("/usr/lib/x86_64-linux-gnu")
@@ -101,7 +99,7 @@ def inputs(stage):
     yield "Play Hellboy.sh", ROOT / "linux/Play Hellboy.sh"
     yield "support/Read me.md", ROOT / "linux/README.md"
     yield "recomplauncher.json", ROOT / "linux/recomplauncher.json"
-    yield "assets/SETUP.txt", (b"Place your Hellboy ISO or extracted disc folder here. Run Hellboy.sh and choose Install.\n"
+    yield "assets/SETUP.txt", (b"Place your Hellboy ISO or extracted disc folder here. Start the AppImage and choose Install.\n"
                                b"For optional chapters, put the ZIP or LIVE files here and choose DLC in the launcher.\n")
     yield PAYLOAD + "windows-defaults.txt", ROOT / "config/windows-defaults.txt"
     yield PAYLOAD + "tools/extract_xdvdfs.py", ROOT / "tools/extract_xdvdfs.py"
@@ -142,70 +140,129 @@ def runtime(stage):
     yield from libraries(stage)
 
 
-def package(output):
+# Pinned type2-runtime fedfad51acc2860b2916a1eef32ba4a500ff31ef and matching license.
+RUNTIME_SHA = "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46"
+LICENSE_SHA = "aa154fc9070614bbe7921f89db11efd1dba7a1f3a41685958110e2230f9c0ca1"
+APPRUN = b"""#!/bin/sh
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec python3 -I -B "$here/appimage.py" "$@"
+"""
+DESKTOP = b"""[Desktop Entry]
+Type=Application
+Name=Hellboy: The Science of Evil - B.P.R.D. Edition
+Exec=AppRun
+Icon=hellboy
+Categories=Game;ActionGame;
+Terminal=false
+"""
+
+
+def mode(name):
+    return 0o755 if name == "AppRun" or name in PROGRAMS else 0o644
+
+
+def package(output, deps):
     symbols = subprocess.check_output(["nm", "-D", "--defined-only", BUILD / "Hellboy"])
     if b" SDL_" in symbols:
         raise ValueError("Exported SDL3 functions conflict with FAudio's SDL2 runtime")
+    runtime = (deps / "runtime-x86_64").read_bytes()
+    license_text = (deps / "appimage-license.txt").read_bytes()
+    if hashlib.sha256(runtime).hexdigest() != RUNTIME_SHA or hashlib.sha256(license_text).hexdigest() != LICENSE_SHA:
+        raise ValueError("Unexpected AppImage runtime or license.")
+    if output.name != NAME or output.exists() or output.is_symlink():
+        raise ValueError(f"Choose a fresh destination named {NAME}")
+    profile = json.loads((ROOT / "linux/recomplauncher.json").read_bytes())
+    if "repo" in profile or any(profile[key]["program"][0] != NAME for key in ("prepare", "start")):
+        raise ValueError("Stale Linux RecompLauncher profile.")
     output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory() as temp, TemporaryDirectory(dir=output.parent) as staging:
-        archive = Path(staging) / output.name
+    with TemporaryDirectory(dir="/tmp") as temp:
+        work = Path(temp)
+        app = work / "Hellboy"
         hashes = {}
         seen = {SUMS.casefold()}
-        with archive.open("wb") as file, gzip.GzipFile(filename="", fileobj=file, mode="wb", mtime=0,
-                                                       compresslevel=3) as gz, tarfile.open(mode="w", fileobj=gz) as tar:
-            def add(name, data):
-                entry = tarfile.TarInfo(f"{NAME}/{name}")
-                entry.mode = 0o755 if name in PROGRAMS else 0o644
-                entry.size = len(data)
-                entry.mtime = 1609459200
-                tar.addfile(entry, io.BytesIO(data))
 
-            for name, source in inputs(Path(temp)):
-                if not owned(name):
-                    raise ValueError(f"Unexpected launcher file: {name}")
-                if (name.casefold() in seen or "\\" in name or ":" in name or
-                        any(part in ("", ".", "..") for part in name.split("/"))):
-                    raise ValueError(f"Duplicate or invalid path {name}")
-                seen.add(name.casefold())
-                if isinstance(source, Path) and source.is_symlink():
-                    raise ValueError(f"Refusing linked input {source}")
-                data = source if isinstance(source, bytes) else source.read_bytes()
-                if not data:
-                    raise ValueError(f"Empty input {name}")
-                if name in SCRIPTS:
-                    data = data.replace(b"\r\n", b"\n")
-                    if not data.startswith(b"#!/bin/sh\n") or b"\r" in data:
-                        raise ValueError(f"Invalid Linux script {name}")
-                if name in PROGRAMS - SCRIPTS or name.startswith("game/lib/"):
-                    if not data.startswith(b"\x7fELF\x02\x01") or data[18:20] != b"\x3e\0":
-                        raise ValueError(f"Invalid x86-64 ELF file {name}")
-                if name == "game/Hellboy":
-                    if b"Hellboy.so\0" not in data or b"--prepare-shaders\0" not in data:
-                        raise ValueError("Rebuild the native Hellboy host before packaging.")
-                    if str(ROOT).encode() in data:
-                        raise ValueError("Build paths in game/Hellboy")
-                hashes[name] = hashlib.sha256(data).hexdigest()
-                add(name, data)
-            if not REQUIRED <= hashes.keys():
-                raise ValueError("Incomplete Linux distribution")
-            manifest = "".join(f"{value}  {name}\n" for name, value in hashes.items()).encode()
-            add(SUMS, manifest)
-        hashes[SUMS] = hashlib.sha256(manifest).hexdigest()
-        with tarfile.open(archive, "r|gz") as tar:
-            for entry in tar:
-                root, _, name = entry.name.partition("/")
-                if (root != NAME or not entry.isfile() or entry.mode != (0o755 if name in PROGRAMS else 0o644) or
-                        hashlib.sha256(tar.extractfile(entry).read()).hexdigest() != hashes.pop(name, None)):
-                    raise ValueError(f"Archive verification failed at {entry.name}")
+        def add(name, data):
+            path = app / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("xb") as file:
+                file.write(data)
+            path.chmod(mode(name))
+            hashes[name] = hashlib.sha256(data).hexdigest()
+
+        for name, source in inputs(work):
+            if not owned(name):
+                raise ValueError(f"Unexpected launcher file: {name}")
+            if (name.casefold() in seen or "\\" in name or ":" in name or
+                    any(part in ("", ".", "..") for part in name.split("/"))):
+                raise ValueError(f"Duplicate or invalid path {name}")
+            seen.add(name.casefold())
+            if isinstance(source, Path) and source.is_symlink():
+                raise ValueError(f"Refusing linked input {source}")
+            data = source if isinstance(source, bytes) else source.read_bytes()
+            if not data:
+                raise ValueError(f"Empty input {name}")
+            if name in SCRIPTS:
+                data = data.replace(b"\r\n", b"\n")
+                if not data.startswith(b"#!/bin/sh\n") or b"\r" in data:
+                    raise ValueError(f"Invalid Linux script {name}")
+            if name in PROGRAMS - SCRIPTS or name.startswith("game/lib/"):
+                if not data.startswith(b"\x7fELF\x02\x01") or data[18:20] != b"\x3e\0":
+                    raise ValueError(f"Invalid x86-64 ELF file {name}")
+            if name == "game/Hellboy":
+                if b"Hellboy.so\0" not in data or b"--prepare-shaders\0" not in data:
+                    raise ValueError("Rebuild the native Hellboy host before packaging.")
+                if str(ROOT).encode() in data or str(BUILD).encode() in data:
+                    raise ValueError("Build paths in game/Hellboy")
+            add(name, data)
+        if not REQUIRED <= hashes.keys():
+            raise ValueError("Incomplete Linux distribution")
+        add("support/licenses/AppImage.txt", license_text)
+        add(SUMS, "".join(f"{value}  {name}\n" for name, value in hashes.items()).encode())
+        add("AppRun", APPRUN)
+        add("appimage.py", (ROOT / "linux/appimage.py").read_bytes())
+        add("hellboy.desktop", DESKTOP)
+        for name in ("hellboy.png", ".DirIcon"):
+            add(name, (app / "game/linux/Hellboy.png").read_bytes())
+
+        squash = work / "payload.squashfs"
+        subprocess.run(["mksquashfs", app, squash, "-noappend", "-all-root", "-no-xattrs", "-no-progress",
+                        "-all-time", "1609459200", "-mkfs-time", "1609459200", "-processors", "3",
+                        "-comp", "zstd", "-Xcompression-level", "8"], check=True)
+        image = work / NAME
+        with image.open("xb") as file, squash.open("rb") as payload:
+            file.write(runtime)
+            shutil.copyfileobj(payload, file, 1 << 20)
+        image.chmod(0o755)
+        if int(subprocess.check_output([image, "--appimage-offset"], timeout=15)) != len(runtime):
+            raise ValueError("Unexpected AppImage runtime offset")
+        subprocess.run([image, "--appimage-extract"], cwd=work, stdout=subprocess.DEVNULL, check=True, timeout=180)
+        extracted = work / "squashfs-root"
+        count = len(hashes)
+        for path in extracted.rglob("*"):
+            name = path.relative_to(extracted).as_posix()
+            if path.is_symlink() or not (path.is_dir() or path.is_file()):
+                raise ValueError(f"Unexpected AppImage entry {name}")
+            if path.is_file() and (path.stat().st_mode & 0o7777 != mode(name)
+                                   or hashlib.sha256(path.read_bytes()).hexdigest() != hashes.pop(name, None)):
+                raise ValueError(f"AppImage verification failed at {name}")
         if hashes:
-            raise ValueError("Incomplete Linux archive")
-        sha = hashlib.sha256(archive.read_bytes()).hexdigest()
-        archive.replace(output)
+            raise ValueError("Incomplete Linux AppImage")
+        sha = hashlib.sha256(image.read_bytes()).hexdigest()
+        with output.open("xb") as target, image.open("rb") as source:
+            shutil.copyfileobj(source, target, 1 << 20)
+        output.chmod(0o755)
+        if hashlib.sha256(output.read_bytes()).hexdigest() != sha:
+            raise ValueError("AppImage output copy failed verification")
         output.with_name(output.name + ".sha256").write_text(f"{sha}  {output.name}\n", "ascii")
-        print(f"{output} ({len(seen)} files, {output.stat().st_size} bytes)\nSHA256 {sha}")
+        print(f"{output} ({count} files, {output.stat().st_size} bytes)\nSHA256 {sha}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "out/portable" / (NAME + ".tar.gz"))
-    package(parser.parse_args().output.absolute())
+    parser.add_argument("--output", type=Path, default=ROOT / "out/portable" / NAME)
+    parser.add_argument("--runtime-dir", type=Path, default=ROOT / "out/appimage-deps")
+    parser.add_argument("--build", type=Path, default=BUILD)
+    args = parser.parse_args()
+    BUILD = args.build.absolute()
+    package(args.output.absolute(), args.runtime_dir)

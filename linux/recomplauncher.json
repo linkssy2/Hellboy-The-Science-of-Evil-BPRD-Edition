@@ -10,28 +10,76 @@
     "formats": [{"type": "file", "extensions": ["iso"]}, {"type": "folder"}],
     "check": {"ids": ["4B4E07D3"], "file": "default.xex", "xdvdfs": "default.xex"}
   }],
-  "start": {"program": ["support/payload/recomplauncher.sh"], "args": ["launch"]},
+  "start": {"program": ["Hellboy-BPRD-0.1.4-Linux-x86_64.AppImage", "Play Hellboy.exe", "support/payload/recomplauncher.sh"], "args": ["launch"], "opens": "game"},
   "prepare": {
-    "program": ["support/payload/recomplauncher.sh"],
+    "program": ["Hellboy-BPRD-0.1.4-Linux-x86_64.AppImage", "Play Hellboy.exe", "support/payload/recomplauncher.sh"],
     "args": ["prepare", "--game={input:game}"],
     "label": "Verify Hellboy, build the game and prepare Vulkan shaders",
     "keeps_copy": true,
     "done": [
-      "{install}/assets/.hellboy-ready.json",
-      "{install}/assets/default.xex",
-      "{install}/game/Hellboy",
-      "{install}/game/Hellboy.so",
-      "{install}/game/cache/shaders_spirv.bin"
+      "{data}/assets/.hellboy-ready.json",
+      "{data}/assets/default.xex",
+      "{data}/game/Hellboy",
+      "{data}/game/Hellboy.so",
+      "{data}/game/cache/shaders_spirv.bin"
     ]
   },
   "folders": {
-    "game": [{"path": "{install}/assets"}],
-    "logs": [{"path": "{install}/game/logs"}]
+    "game": [{"path": "{data}/assets", "if": "{data}/assets/default.xex"}],
+    "logs": [{"path": "{data}/game/logs"}]
   },
+  "config": [
+    {
+      "id": "main",
+      "format": "toml",
+      "file": [{ "path": "{data}/game/settings.toml" }]
+    }
+  ],
+  "settings": [
+    {
+      "id": "fps_cap",
+      "group": "Graphics",
+      "label": "Frame limit",
+      "defaults": { "fps_cap": "60" },
+      "choices": [
+        { "label": "Display refresh rate", "set": { "fps_cap": "1" } },
+        { "label": "30 FPS", "set": { "fps_cap": "30" } },
+        { "label": "60 FPS", "set": { "fps_cap": "60" } },
+        { "label": "90 FPS", "set": { "fps_cap": "90" } },
+        { "label": "120 FPS", "set": { "fps_cap": "120" } },
+        { "label": "144 FPS", "set": { "fps_cap": "144" } },
+        { "label": "165 FPS", "set": { "fps_cap": "165" } },
+        { "label": "240 FPS", "set": { "fps_cap": "240" } },
+        { "label": "Unlimited", "set": { "fps_cap": "0" } }
+      ]
+    },
+    {
+      "id": "vsync",
+      "group": "Graphics",
+      "label": "V-Sync",
+      "defaults": { "vsync": "true" },
+      "choices": [
+        { "label": "Off", "set": { "vsync": "false" } },
+        { "label": "On", "set": { "vsync": "true" } }
+      ]
+    },
+    {
+      "id": "msaa",
+      "group": "Graphics",
+      "label": "MSAA",
+      "defaults": { "msaa": "0" },
+      "choices": [
+        { "label": "Off", "set": { "msaa": "0" } },
+        { "label": "2x", "set": { "msaa": "2" } },
+        { "label": "4x", "set": { "msaa": "4" } },
+        { "label": "8x", "set": { "msaa": "8" } }
+      ]
+    }
+  ],
   "saves": [
-    "{install}/game/hdd/hdd/Content/E000000000000001/4B4E07D3/00000001",
-    "{install}/game/hdd/profile.bin",
-    "{install}/game/hdd/achievements.bin",
-    "{install}/game/settings.toml"
+    "{data}/game/hdd/hdd/Content/E000000000000001/4B4E07D3/00000001",
+    "{data}/game/hdd/profile.bin",
+    "{data}/game/hdd/achievements.bin",
+    "{data}/game/settings.toml"
   ]
 }
